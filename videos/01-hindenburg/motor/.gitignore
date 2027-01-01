@@ -1,0 +1,9 @@
+des/
+r/
+__pycache__/
+mix.wav
+tmp.wav
+fo*.jpg
+cut.jpg
+shipmask.png
+ship_geo.npy
