@@ -8,6 +8,8 @@
 | `earshot`, `real-sound` | github.com/Leonxlnx/earshot | MIT |
 | `huashu-art-motion` | github.com/alchaincyf/huashu-art-motion | MIT |
 | `claude-drawing-skill` | github.com/cloveric/claude-drawing-skill | MIT |
+| `caveman` | github.com/JuliusBrussee/caveman | Apache-2.0 |
+| `grill-me`, `grilling` | github.com/mattpocock/skills | MIT |
 | `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `reverse-any-video`, `style-sampling` | github.com/heygen-com/hyperframes | Apache-2.0 |
 
 Alterações locais: descrição do `claude-drawing-skill` encurtada (era de 31 mil caracteres);
