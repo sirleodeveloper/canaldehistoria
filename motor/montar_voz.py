@@ -16,7 +16,7 @@ for f in sys.argv[2:]:
     s,_=m.transcribe(f,language='pt',word_timestamps=True,beam_size=3); o[f]=[[x.word.strip(),round(x.start,3),round(x.end,3)] for g in s for x in g.words]
 json.dump(o,open(sys.argv[1],'w'))''','/tmp/_asr.json',*F],check=True,env=dict(os.environ,HF_HUB_OFFLINE='1')); W=json.load(open('/tmp/_asr.json'))
     from resemblyzer import VoiceEncoder,preprocess_wav; from speechmos import dnsmos
-    v=VoiceEncoder('cpu',verbose=False); emb=lambda f:v.embed_utterance(preprocess_wav(f)); E=emb(str(A.parent/'vozes/voz_2_refinada.wav'))
+    v=VoiceEncoder('cpu',verbose=False); emb=lambda f:v.embed_utterance(preprocess_wav(f)); E=emb(os.environ.get('VOZ',str(A.parent/'vozes/voz_canal.wav')))
     for f in F: y,_=librosa.load(f,sr=16000); d=dnsmos.run(y/abs(y).max()*.7,16000); M[Path(f).stem]=dict(igual=float(emb(f)@E),sig=float(d['sig_mos']),p808=float(d['p808_mos']),w=W[f])
     json.dump(M,open(C,'w'),ensure_ascii=False)
 def harm(y,A=14.):                                             # tira o sopro entre os harmônicos da voz

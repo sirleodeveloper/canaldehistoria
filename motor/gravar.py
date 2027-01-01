@@ -3,7 +3,7 @@
 import torch,soundfile as sf,time,json,sys
 from pathlib import Path
 from voxcpm import VoxCPM
-V=Path(__file__).resolve().parent.parent/'vozes'/'voz_2_refinada.wav'; R=V.with_suffix('.txt').read_text('utf8').strip()
+import os; V=Path(os.environ.get('VOZ') or Path(__file__).resolve().parent.parent/'vozes'/'voz_canal.wav'); R=V.with_suffix('.txt').read_text('utf8').strip()
 L=json.load(open(sys.argv[1])); O=Path(sys.argv[2]); O.mkdir(exist_ok=True,parents=True); torch.set_num_threads(3)
 m=VoxCPM.from_pretrained(str(Path.home()/'tools/voxcpm/model'),load_denoiser=False,optimize=False,device='cpu'); sr=m.tts_model.sample_rate
 for s in [int(x) for x in sys.argv[3:]] or [2,4,6]:

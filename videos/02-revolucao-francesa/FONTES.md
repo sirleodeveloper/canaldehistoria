@@ -19,4 +19,11 @@
 
 ## Sons (Freesound, CC0)
 234869, 538795, 675618, 852980, 184651, 452576, 483228, 336888, 190031, 842173, 547980, 461075, 384401, 346689, 130328, 667284, 770122 (sino a rebate), 475246, 656397, 418194. Música: 387223 e 328743.
-Voz: voz 2 do canal (VoxCPM2).
+
+## Versão 2 (a que vale)
+- Voz: `vozes/voz_canal.wav` (ver `vozes/README.md`).
+- Música: *Inevitable*, OpenGameArt, CC0.
+- Sons a mais, todos Freesound CC0: 834338, 867053, 675085, 563011, 187767, 675623, 560510, 366086, 132929, 784229, 701710, 721363, 856173, 704523, 728417, 530161, 486199, 424790, 621849.
+- 3D, Poly Haven, CC0: canhão `cannon_01`, castiçal `wooden_candlestick`, texturas `medieval_blocks_05`, `dark_wooden_planks`, `cobblestone_floor_08`, luz `mirrored_hall`, `fireplace`, `dikhololo_night`.
+- Fumaça, fogo e explosões: simulação própria (`motor/fumaca3d.py`).
+- O campo de fuzis, a ponte, o corredor e os lampiões são ilustração, não reconstituição. O canhão é um modelo genérico.

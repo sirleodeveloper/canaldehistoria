@@ -78,12 +78,19 @@ def rec(f,a=0,d=None,ini=.01,fim=.15,hp=None,lp=None,vel=1.):
     if vel!=1: n=int(x.shape[1]/vel); x=np.stack([np.interp(np.arange(n)*vel,np.arange(x.shape[1]),c) for c in x])
     x=bp(x,hp,lp) if hp or lp else x; t=np.arange(x.shape[1])/SR; return nm(x)*np.minimum(1,t/ini)*np.minimum(1,(t[-1]-t)/fim)
 def curva(x,ts,vs): return x*np.interp(np.arange(x.shape[1])/SR,ts,vs)
-def mistura(voz='voz/narracao.wav',timing='timing.json',saida='mix.wav',sala=.016):
+def mistura(voz='voz/narracao.wav',timing='timing.json',saida='mix.wav',sala=.016,abaixa=(.74,.52,.72)):
     v,_=librosa.load(voz,sr=SR); v=np.pad(v,(0,max(0,N-len(v))))[:N]; env=np.sqrt(bp(v**2,None,18).clip(0)); g=np.minimum(1,(.14/np.maximum(env,1e-4))**.35); v=v*np.where(env<.004,1,g); v=v/np.sqrt((v[np.abs(v)>.01]**2).mean())*.15
     V=np.stack([v+fftconvolve(v,ir[i])[:N]*sala for i in(0,1)]); e=np.sqrt(bp(v**2,None,4).clip(0)); duck=1/(1+(e/.05)**1.2); dk=lambda a:1-a*(1-duck)
-    bg=B['mus']*dk(.74)*.9+B['sfx']*dk(.52)*.62+B['amb']*dk(.72)*.6; db=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9)
+    bg=B['mus']*dk(abaixa[0])*.9+B['sfx']*dk(abaixa[1])*.62+B['amb']*dk(abaixa[2])*.6; db=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9)
     for k,l in json.load(open(timing)).items():
         if isinstance(l,dict): i,j=int(l['s']*SR),int(l['e']*SR); print(k,'voz-fundo %.1f'%(db(V[:,i:j])-db(bg[:,i:j])),end=' | ')
+    ruim=[]                                        # palavras em que o fundo chega perto da voz
+    for k,l in json.load(open(timing)).items():
+        if isinstance(l,dict):
+            for w in l['w']:
+                i,j=int(w[1]*SR),int(max(w[2],w[1]+.12)*SR); q=db(bp(V[:,i:j],250,4500))-db(bp(bg[:,i:j],250,4500))
+                if q<5: ruim.append(f'{w[0]} {q:.0f}')
+    print('\npalavras apertadas:',ruim)
     m=(V+bg)[:,:int(D*SR)]; n=int(.35*SR); m[:,-n:]*=np.linspace(1,0,n); gd=1.
     for _ in range(4): gd*=10**((-14-lufs(lim(m*gd)))/20)
     y=lim(m*gd); sf.write(saida,y.T,SR,subtype='PCM_24'); os.path.exists('tmp.wav') and os.remove('tmp.wav'); print('\nLUFS',lufs(y),'pico %.1f'%(20*np.log10(np.abs(y).max()))); os.remove('tmp.wav')

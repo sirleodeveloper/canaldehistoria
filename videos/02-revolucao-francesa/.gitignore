@@ -5,3 +5,5 @@ fo.jpg
 *.log
 __pycache__/
 voz/tomadas/
+v2/r3d/
+v2/r3d_pre/

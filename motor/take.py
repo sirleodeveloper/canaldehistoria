@@ -139,3 +139,64 @@ def rodar(quadro,dur):
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','fast','-crf','14','-threads','1','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',a[1]],stdin=subprocess.PIPE)
     for i in range(int(a[2]),int(a[3])): p.stdin.write(final(quadro,i/FPS).tobytes())
     p.stdin.close(); p.wait()
+# ---------- camadas prontas: 3D do Blender e fumaça simulada
+from functools import lru_cache
+class Seq:
+    """quadros PNG feitos no Blender (com ou sem alfa). n = número do quadro, pode ser quebrado"""
+    def __init__(s,pasta): s.p=pasta; s.N=sorted(int(f[:4]) for f in os.listdir(pasta) if f.endswith('.png')) if os.path.isdir(pasta) else []; s.le=lru_cache(3)(s._le)
+    def _le(s,n): i=cv2.imread(f'{s.p}/{n:04d}.png',-1); q=65535. if i.dtype==np.uint16 else 255.; i=cv2.resize(i.astype('f4')/q,(W,H),interpolation=cv2.INTER_CUBIC); b=cv2.GaussianBlur(i[...,:3],(0,0),1.6); i[...,:3]+=.35*(i[...,:3]-b); return i.clip(0,1)
+    def __call__(s,n):
+        j=int(np.searchsorted(s.N,n)); b=s.N[min(j,len(s.N)-1)]; a=s.N[max(0,j-1)] if b>n else b
+        if a==b or b-a>4: return s.le(a if abs(a-n)<abs(b-n) else b)
+        q=(n-a)/(b-a); return s.le(a) if q<.02 else s.le(a)*(1-q)+s.le(b)*q   # quadros pulados: mistura os vizinhos
+    def cola(s,F,n,luz=1.,dx=0,dy=0,k=1.,al=1.,rot=0.):
+        i=s(n)
+        if dx or dy or k!=1 or rot: M=afim(W,H,W/2+dx,H/2+dy,k,rot); i=cv2.warpAffine(i,M,(W,H),flags=1)
+        a=i[...,3:]*al; F*=1-a; F+=a*i[...,:3]*luz; return a[...,0]
+class Fum:
+    """fumaça e fogo de motor/fumaca3d.py: luz, ambiente, fogo e alfa por ponto"""
+    def __init__(s,pasta): s.p=pasta; s.N=len([f for f in os.listdir(pasta) if f.endswith('.npz')]) if os.path.isdir(pasta) else 0; s.le=lru_cache(6)(lambda n:np.load(f'{s.p}/{n:03d}.npz')['a'].astype('f4')/np.array([255,255,63.75,255],'f4'))
+    def cola(s,F,u,x,y,larg,luz=(.80,.88,1.),amb=(.34,.33,.34),fogo=1.,den=1.,vel=1.,ax=.5,ay=1.,espelho=False,rot=0.,laco=False,some=.5,tras=None):
+        """u segundos desde o começo; (ax,ay) ponto da nuvem que fica em x,y; larg = largura na tela"""
+        n=u*FPS*vel
+        if u<0 or (n>=s.N-1 and not laco) or not s.N: return
+        if laco:
+            m=s.N*3//4; n=n%m; a=s.le(int(n)); q=n-(m-s.N//4)
+            if q>0: a=a*(1-q/(s.N//4))+s.le(int(q))*(q/(s.N//4))
+        else: f=n-int(n); a=s.le(int(n))*(1-f)+s.le(min(s.N-1,int(n)+1))*f; den=den*min(1,(s.N-1-n)/(some*FPS*vel))
+        if espelho: a=a[:,::-1]
+        h,w=a.shape[:2]; e=larg/w; t=math.radians(rot); R=np.array([[math.cos(t),-math.sin(t)],[math.sin(t),math.cos(t)]])*e; M=np.c_[R,np.array([x,y])-R@[w*ax,h*ay]]; a=cv2.GaussianBlur(a,(0,0),.7) if e>4 else a; a=cv2.warpAffine(a,M,(W,H),flags=cv2.INTER_CUBIC if e>2 else 1).clip(0)
+        al=(1-(1-a[...,3:].clip(0,.999))**den); al=al if tras is None else al*(1-tras[...,None]); g=al/(a[...,3:]+1e-3); F*=1-al; F+=g*(a[...,:1]*np.array(luz,'f4')+a[...,1:2]*np.array(amb,'f4')); k=a[...,2]*fogo*min(1,den); k=k if tras is None else k*(1-tras); F+=np.stack([(k*.20)**2.0,(k*.56)**1.45,(k*1.05)**.95],-1)
+def reluz(F,D,x,y,cor,amt,alc=900,alt=.35):
+    """luz que nasce em x,y e bate no relevo da pintura (D = profundidade na tela, 1 = perto)"""
+    d=cv2.GaussianBlur(D[::4,::4],(0,0),2.2)*420; gy,gx=np.gradient(d); lx,ly=(x-XX[::4,::4])/alc,(y-YY[::4,::4])/alc; n=1/np.sqrt(gx*gx+gy*gy+1); r=np.sqrt(lx*lx+ly*ly+alt*alt); q=((-gx*lx-gy*ly+alt)*n/r).clip(0)/(1+2.2*(lx*lx+ly*ly)); F*=1+up(q.astype('f4'))[...,None]*np.array(cor,'f4')*amt
+def letra(F,s,x,y,z,t,t0,t1=999,f='fell',cor=(.80,.93,1.),tras=None,passo=.035,d=.45,brilha=.5,escuro=.45,luz=0.,esp=1.):
+    """letras entram uma a uma, da frente para o lugar, com foco; tras = o que fica na frente delas"""
+    if t<t0 or t>t1+.5: return
+    L=np.zeros((H//2,W//2),'f4'); a0=_tx('H',f,z); fo=_F[(f,z)]; X=[fo.getlength(s[:i])*esp for i in range(len(s)+1)]; k=1+.03*(t-t0); tot=X[-1]; B=fo.getbbox('H'); my=(B[1]+B[3])/2
+    for i,c in enumerate(s):
+        q=sai(t0+i*passo,t0+i*passo+d,t,3); o=ss(t1+i*passo*.5,t1+i*passo*.5+.3,t)
+        if c==' ' or q<=0 or o>=1: continue
+        a=_tx(c,f,z); b=fo.getbbox(c); e=(1+1.3*(1-q)+.5*o)*k; cx=x+(X[i]+(b[0]+b[2])/2-tot/2)*k*(1+.5*(1-q)); cy=y+((b[1]+b[3])/2-my)*k+36*(1-q); m=cv2.warpAffine(a.astype('f4')/255*q*(1-o),np.float32([[e/2,0,cx/2-a.shape[1]*e/4],[0,e/2,cy/2-a.shape[0]*e/4]]),(W//2,H//2),flags=1); r=9*(1-q)+8*o; L=np.maximum(L,cv2.GaussianBlur(m,(0,0),r) if r>.4 else m)
+    L=up(L); L=ss(.12,.80,L)*min(1,L.max()*1.2) if L.max()>0 else L; v=1 if tras is None else 1-tras; S=cv2.resize(L*v,(W//4,H//4),interpolation=3); F*=1-escuro*up(np.clip(cv2.GaussianBlur(S,(0,0),14)*2.2,0,1))[...,None]; F+=up(cv2.GaussianBlur(S,(0,0),7))[...,None]*np.array(cor,'f4')*brilha; m=(L*v)[...,None]; br=(1.08-.30*(YY-y)/z+luz)[...,None]; F*=1-m; F+=m*np.array(cor,'f4')*br
+class Cacos:
+    """quebra a tela em cacos que giram e caem, mostrando o que está atrás"""
+    def __init__(s,n,cx,cy,sem=1):
+        r=np.random.default_rng(sem); a=r.uniform(0,6.28,n); d=r.random(n)**1.5*1300; P=np.c_[cx+d*np.cos(a),cy+d*np.sin(a)]; P=P[(P[:,0]>-80)&(P[:,0]<W+80)&(P[:,1]>-80)&(P[:,1]<H+80)]; s.c=(cx,cy); sub=cv2.Subdiv2D((-3000,-3000,8000,8000)); [sub.insert((float(x),float(y))) for x,y in P]; fs,c=sub.getVoronoiFacetList([]); s.L=[(f,p,np.hypot(p[0]-cx,p[1]-cy),r.uniform(-1,1,6)) for f,p in zip(fs,c)]; s.L.sort(key=lambda q:-q[2])
+    def trinca(s,F,q):
+        """linhas de rachadura se abrindo, q 0..1"""
+        m=np.zeros((H,W),'f4')
+        for f,p,d,r in s.L:
+            if d<q*1500: cv2.polylines(m,[np.int32(f*8)],True,1.,2,cv2.LINE_AA,3)
+        F*=1-.75*m[...,None]; F+=.55*np.roll(m,2,1)[...,None]*np.array([1.,.95,.85])*(1-m[...,None])
+    def voa(s,F,im,u,forca=1.):
+        """u segundos depois da quebra; im = imagem quebrada; F = o que há atrás"""
+        for f,p,d,r in s.L:
+            e=u-d/3800
+            if e<=0: m=np.zeros((H,W),'f4'); cv2.fillPoly(m,[np.int32(f*8)],1.,cv2.LINE_AA,3); F*=1-m[...,None]; F+=m[...,None]*im; continue
+            x0,y0=f.min(0)-3; x1,y1=f.max(0)+3; x0,y0,x1,y1=int(max(0,x0)),int(max(0,y0)),int(min(W,x1)),int(min(H,y1))
+            if x1-x0<4 or y1-y0<4: continue
+            q=400/(d+260); dx,dy=(p[0]-s.c[0])/(d+1),(p[1]-s.c[1])/(d+1); X=p[0]+(dx*700*q+r[0]*120)*e*forca; Y=p[1]+(dy*500*q-180*q+r[1]*80)*e*forca+1900*e*e; zz=-(900*q+500*abs(r[2]))*e*forca; k=2200/(2200+max(-1700,zz)); X=W/2+(X-W/2)*k; Y=H/2+(Y-H/2)*k
+            if Y-(y1-y0)*k>H+60: continue
+            c=im[y0:y1,x0:x1]; a=np.zeros(c.shape[:2],'f4'); g=f-[x0,y0]; cv2.fillPoly(a,[np.int32(g*8)],1.,cv2.LINE_AA,3); b=np.zeros_like(a); cv2.polylines(b,[np.int32(g*8)],True,1.,5,cv2.LINE_AA,3); rx,ry,rz=[v*e*200*forca for v in(r[3],r[4],r[5]*.5)]; lz=.75+.5*abs(math.cos(math.radians(rx*1.1)))*abs(math.cos(math.radians(ry)))+.9*math.exp(-((rx%180-40)/14)**2); c=c*lz+b[...,None]*np.array([.75,.85,.95])*.5
+            M=plano3d(x1-x0,y1-y0,X+(x0+x1)/2*k-p[0]*k,Y+(y0+y1)/2*k-p[1]*k,k,rx,ry,rz); so=cv2.warpPerspective(a,np.float64([[1,0,26*k],[0,1,40*k],[0,0,1]])@M,(W,H),flags=1); F*=1-.28*so[...,None]; cola(F,c,a,M,mip=False)
