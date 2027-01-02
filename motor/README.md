@@ -39,7 +39,7 @@ Modelo: `videos/02-revolucao-francesa/v3/`. `base.py` tem as peças, `quadros.py
 Ordem: voz, `quadros.py` para aprovar, `python3 anima.py marcas`, `python3 anima.py folha saida.jpg 1 2.5 4`, `python3 trilha.py`, `OMP_NUM_THREADS=1 python3 anima.py video v.mp4`.
 
 ## Regras aprendidas
-- Fala com emoção (grave, tensa, com ênfase): gravar só aquela frase sem `prompt_wav_path`/`prompt_text` e com a direção entre parênteses no começo do texto, por exemplo `(Deep, grave, dramatic narrator. Slow and tense, heavy emphasis on the last word, not shouting)Não majestade... É uma... revolução.` Gravar várias sementes, transcrever cada uma e emendar os melhores pedaços com a mesma força.
+- Fala com emoção: gravar só aquela frase, sem `prompt_wav_path`/`prompt_text`, com a direção entre parênteses no começo do texto. Aprovada no final da Revolução Francesa (tom de má notícia): `(Serious, somber, restrained male narrator delivering terrible news. Low pitch, calm, slow, falling intonation, no excitement)Não, majestade... É uma revolução.` Gravar várias sementes e transcrever cada uma. A resposta inteira sai de uma tomada só: juntar duas muda o tom no meio e tira a seriedade.
 - Letra do canal: DM Serif Display (`fontes/dmserif.ttf`), sem desgaste forte, sempre com inicial maiúscula; palavra de impacto em CAIXA ALTA. Nada de letra antiga irregular ou cursiva.
 - A imagem chega junto com a fala dela: nunca antes, e sem repetir em texto depois.
 - Vírgula depois de "não" vira pausa estranha na voz: escrever sem ela no roteiro ("Não majestade, é...").

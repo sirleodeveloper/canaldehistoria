@@ -28,7 +28,7 @@
 - Fumaça, fogo e explosões: geração própria (`motor/baforada.py` e `motor/fumaca3d.py`).
 - O campo de fuzis, a ponte, o corredor e os lampiões são ilustração, não reconstituição. O canhão é um modelo genérico.
 
-## Versão 3 (colagem 2D, a que vale)
+## Versão 3 (colagem 2D, aprovada: `v3/revolucao-francesa-v3.mp4`)
 - Biblioteca do Congresso: *Carte de la France divisée en départemens*, 1806 (wdl_06781); *La France libre*, Camille Desmoulins, 1789 (2025batch96196027), usada como papel de jornal; *La Bastille*, litografia do séc. XIX (2003672971); retrato de Desmoulins, reprodução em preto e branco de pintura (3c15911); *Prise de la Bastille*, Prieur e Berthault, 1804 (2015646559), detalhe do portão; Galeria dos Espelhos, c. 1890 (ppmsc 05397).
 - Met Museum, acesso aberto: mão com pena, detalhe de *Lavoisier e a esposa*, Jacques Louis David, 1788 (436106); pães, detalhe de *La Merienda*, Luis Meléndez, c. 1772 (437053); balança, c. 1845–55 (629597); polvorinho, c. 1700 (27940); Luís XVI, gravura anônima (371047). Moeda, medalhão e mosquete: os mesmos da versão 1.
 - Contorno da França: Natural Earth (domínio público), sem Saboia e Nice, que não eram francesas em 1789.
