@@ -75,7 +75,7 @@ def g2():
 def s2a(t):
     g=g2(); u=t-T2['ini']; F=chao(g['bg'],0,-8*u,1.05+.01*u); poe(F,g['tr'],540,900); poe(F,g['ch'],540,1710); tc=T2['ave']+.15; x=lp(1250,520,sai(T2['ini']-.1,tc,t,1.6)); ta=T2['alt']-.15
     if t>ta: a=sai(ta,ta+.45,t); r=g['r']; h=max(40,int(r.shape[0]*a)); i=r[-h:]; poe(F,Cam(i,True,(i.shape[1]/2,h)),985,1500,1,1)
-    if t<tc: ave_(F,x,1500,1120,t,sx=-1,f=1.5)
+    if t<tc: ave_(F,x,1500,1120,t,sx=-1,f=1.5,ph=.4-1.5*tc)
     else: F=poe(F,olha(1120,t-tc,a=4,b=10),x,1500-.477*1120,sx=-1)
     cai_(F,g['s'],850,990,t,T2['alt']-.05,sd=2); bate(F,g['e'],700,310,t,T2['emu']-.05,rot=-4,sd=3); bate(F,g['m'],540,1670,t,T2['hom']-.06,rot=-2,sd=4); return treme(F,t,T2['alt']+.28,.5)
 BA=[(520,190,120),(650,240,150),(800,300,185),(980,380,230),(1200,480,290),(1480,620,370)]
@@ -215,13 +215,13 @@ def s6a(t):
 def s6b(t):
     g=g6(); u=t-T6['dez']; F=chao(g['b2'],0,-8*u,1.05+.01*u); poe(F,g['ce'],540,800); poe(F,g['ch'],540,1660); v=max(0,t-T6['dez']-.1)
     for j,(n,x,h) in enumerate((('soldado2',330,820),('major',620,900),('soldado1',900,820))): b,r=andar(t+j*.13,1.7); k=1-.12*ease(T6['dez'],T6['mor'],t); poe(F,g[n],x-150*v-40*v*v,1290-h*.5*k+b,k,-4+r*1.2,alt=1.6-b/16)
-    x=lp(1300,800,sai(T6['exe']-.3,T6['emb']-.1,t,1.5)); F=ave_(F,x,1560,620,t,'anda',-1,f=1.6) if t<T6['emb']-.1 else poe(F,olha(620,t,1,8,14),x,1560-.477*620,sx=-1)
+    x=lp(1300,800,sai(T6['exe']-.3,T6['emb']-.1,t,1.5)); F=ave_(F,x,1560,620,t,'anda',-1,q=1,f=1.6,ph=.4-1.6*(T6['emb']-.1)) if t<T6['emb']-.1 else poe(F,olha(620,t,1,8,14),x,1560-.477*620,sx=-1)
     bate(F,g['df'],540,1740,t,T6['dez']+.40,rot=-3,sd=4); return F
 def s6c(t):
     g=g6(); u=t-T6['mor']; z=1+.015*u; F=chao(g['b3'],0,-8*u,1.05+.01*u); poe(F,g['te'],540,900); poe(F,g['pa'],540,860,z,-2); letreiro(F,g['mc'],540,430,t,T6['mor']+.24,-2); n=int(986*sai(T6['con'],T6['mil']-.05,t,2.2))
     if t>T6['con']-.05: poe(F,num(n if n<986 else 986),540,660,1+.10*math.exp(-8*max(0,t-T6['mil']))*(t>T6['mil']-.05),-2,som=False)
     tv=T6['vin']-.28; letreiro(F,g['de'],540,905,t,tv-.12,-2); letreiro(F,g['vm'],540,1090,t,T6['vin']-.05,-2); tx=T6['mil']+.2; x=lp(-300,540,sai(T6['mil']-.2,T6['vin']+.1,t,1.5)); h=560
-    F=ave_(F,x,1810,h,t,'anda',1,q=1,f=1.7) if t<T6['vin']+.1 else poe(F,olha(h,t,1,6,12),x,1810-.477*h)
+    F=ave_(F,x,1810,h,t,'anda',1,q=1,f=1.7,ph=.4-1.7*(T6['vin']+.1)) if t<T6['vin']+.1 else poe(F,olha(h,t,1,6,12),x,1810-.477*h)
     return treme(F,t,T6['vin']+.1,.9)
 # ---------------------------------------------------------------- 7 três pedidos, não, continuam lá
 T7=dict(ini=T6['fim'],ped=p('g','pediram'),tres=p('g','três'),vez=p('g','vezes'),gov=p('g','governo'),nao=p('g','não'),e=J['g']['w'][[i for i,w in enumerate(J['g']['w']) if w[0]=='emus'][0]-2][1]-.34,emu=p('g','emus'),con=p('g','continuam'),hoj=p('g','hoje'))
@@ -244,7 +244,7 @@ def s7b(t):
         b=brota(t,tc+d)
         if b>0: poe(F,olha(h,t,0,7,14,x),x,y+(1-b)*40-.477*h*b,b,sx=s)
     ta=T7['emu']+.25; xe=lp(-500,520,sai(T7['e']+.05,ta,t,1.5)); h=1180; yg=1400
-    F=ave_(F,xe,yg,h,t,'anda',1,q=1,f=1.5) if t<ta else poe(F,E_(h,round(5*math.sin((t-ta)*1.6)),round(11*math.sin((t-ta)*2.6)),q=1),xe,yg-.477*h,alt=2)
+    F=ave_(F,xe,yg,h,t,'anda',1,q=1,f=1.5,ph=.4-1.5*ta) if t<ta else poe(F,E_(h,round(5*math.sin((t-ta)*1.6)),round(11*math.sin((t-ta)*2.6)),q=1),xe,yg-.477*h,alt=2)
     bate(F,g['cl_'],540,1700,t,tc-.04,rot=-3,sd=3); return F
 # ---------------------------------------------------------------- filme
 LI=[(s1a,T1['man'],'m',.42,(330,900)),(s1b,T1['ini'],'f',.40,1),(s1c,T2['ini'],'p',.44,dict(eixo='x')),(s2a,T2['vin'],'p',.42,{}),(s2b,T2['dev'],'p',.42,dict(eixo='x')),(s2c,T3['ini'],'f',.40,1),(s3a,T3['ped'],'p',.42,dict(eixo='x')),(s3b,T3['gov'],'p',.42,{}),(s3c,T4['ini'],'f',.42,-1),(s4a,T4['dep'],'p',.42,dict(eixo='x')),(s4b,T4['arma'],'m',.34,(540,1420)),(s4c,T4['so'],'p',.38,{}),(s4d,T5['ini'],'f',.40,1),(s5a,T5['mas'],'p',.40,dict(eixo='x',sen=-1)),(s5b,T6['ini'],'p',.42,{}),(s6a,T6['dez'],'f',.42,1),(s6b,T6['mor'],'p',.42,dict(eixo='x',sen=-1)),(s6c,T7['ini'],'p',.44,{}),(s7a,T7['e'],'f',.42,1),(s7b,1e9,'',0,{})]
