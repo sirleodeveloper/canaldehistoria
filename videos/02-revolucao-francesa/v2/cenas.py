@@ -13,12 +13,12 @@ def t_the(im,d):
     ban=np.zeros((h,w),'f4'); cv2.fillPoly(ban,[np.int32([(w*.84,h*.34),(w*.89,h*.36),(w*.885,h*.56),(w*.855,h*.60),(w*.835,h*.45)])],1.); ban=(cv2.GaussianBlur(ban,(0,0),6)*ss(.42,.55,d))[...,None]; c=c*(1-.85*ban)+np.array([.20,.18,1.25])*.85*ban; return g**1.25*c
 PAD=Pintura('padeiro',t_pad,lambda d,y:ss(.30,.5,d)*(1-ss(.5,.9,y))*.55,cel=130); VER=Pintura('jardim',t_ver); PRA=Pintura('praca',None,lambda d,y:ss(.16,.24,d)*(1-ss(.72,.95,y)),cel=75); NOI=Pintura('noite',t_noi,gente(.56,.93)); THE=Pintura('thevenin',t_the,gente(.52,.9))
 _f=cv2.imread('arte/fuzil.png',-1).astype('f4')/255; FU,FUa=_f[...,:3],cv2.GaussianBlur(cv2.erode(_f[...,3],np.ones((5,5))),(0,0),.9)
-S3={n:Seq(C3+n) for n in K}; FM={n:Fum('v2/fum/'+n) for n in('canhao','boca','poeira','explosao','fogo','nuvem')}; PT={n:json.load(open(f'{C3}{n}/pontos.json')) if os.path.exists(f'{C3}{n}/pontos.json') else {} for n in K}
+S3={n:Seq(C3+n) for n in K}; FM={n:Fum(A_+'/../../../motor/fumaca/'+n) for n in('canhao','poeira','explosao','fogo','nuvem')}; PT={n:json.load(open(f'{C3}{n}/pontos.json')) if os.path.exists(f'{C3}{n}/pontos.json') else {} for n in K}
 def q3(n,t): return max(0,min(K[n]['n']*30,(t-K[n]['t0'])*30))
 def ponto(n,t,k):
     """ponto do mundo 3D na tela, com a escala (1 = a 5 m)"""
     P=PT[n]; a=q3(n,t); j=int(a); g=lambda m:np.array(P[str(min(m,len(P)-1))][k]); v=g(j)*(1-a+j)+g(j+1)*(a-j); return v[0]*W,v[1]*H,5/max(.3,v[2])
-LZ=(.62,.80,1.05); AZ=(.55,.50,.46)       # fumaça: luz quente, sombra fria
+LZ=(.62,.80,1.05); LE=(.34,.45,.60); AE=(.27,.25,.25); AZ=(.55,.50,.46)       # fumaça: luz quente, sombra fria
 def raio(F,x0,lg,inc,t,amt,cor):           # feixe de luz com poeira dentro
     u=(HX-x0-(HY)*inc)/lg; n=nz(N1,.9,t*9,-t*14); F+=up(np.exp(-u*u)*(.45+1.1*ss(.35,.75,n))*np.clip(1.15-HY/H*.75,0,1))[...,None]*np.array(cor,'f4')*amt
 def tremor(t,ts,a=16,d=6.):
@@ -28,8 +28,8 @@ def treme(F,dx,dy):
     return cv2.warpAffine(F,np.float32([[1.03,0,dx-W*.015],[0,1.03,dy-H*.015]]),(W,H),flags=1,borderMode=cv2.BORDER_REFLECT)
 def fumo(F,G,t,t0,d,luz=LZ,sem=0,cor=(.50,.55,.60)):
     """a fumaça simulada cobre a tela e abre na cena seguinte. F=None antes/depois quando não precisa"""
-    u=(t-t0)/d; n=up(nz(N1,.8,300+t*40+sem*97,t*90)); m=ss(0,1,(ease(.28,.80,u)*1.5-n)/.5)[...,None]; R=F*(1-m)+G*m; cob=ss(.0,.40,u)*(1-ss(.60,1.,u)); w=(4*m*(1-m)*.9); w=np.maximum(w,cob*.55); R=R*(1-w)+w*np.array(cor)*(.55+.85*up(nz(N2,1.,-t*40,t*80)))[...,None]
-    FM['nuvem'].cola(R,(t-t0)*1.25+.12,W/2,H+60,W*1.35,luz,AZ,0.5,1.25*(1-ss(.62,1.05,u)),some=.3); FM['nuvem'].cola(R,(t-t0)*1.1,W*.3,H+340,W*1.7,luz,AZ,0.3,(1-ss(.6,1.,u)),espelho=True,some=.3); return R
+    u=(t-t0)/d; n=up(nz(N1,.8,300+t*40+sem*97,t*90)); m=ss(0,1,(ease(.28,.80,u)*1.5-n)/.5)[...,None]; R=F*(1-m)+G*m; cob=ss(.0,.40,u)*(1-ss(.60,1.,u)); w=(4*m*(1-m)*.9); w=np.maximum(w,cob*.9); R=R*(1-w)+w*np.array(cor)*(.55+.85*up(nz(N2,1.,-t*40,t*80)))[...,None]
+    FM['nuvem'].cola(R,(t-t0)*1.25+.12,W/2,H+600,W*1.75,tuple(.8*k for k in luz),AZ,0.5,1.3*(1-ss(.62,1.05,u)),some=.3); FM['nuvem'].cola(R,(t-t0)*1.1,W*.3,H+900,W*2.1,tuple(.7*k for k in luz),AZ,0.3,(1-ss(.6,1.,u)),espelho=True,some=.3); R+=(1-R).clip(0)*np.array([.17,.16,.16],'f4')*cob; return R
 # ---- 1. o pão
 CO=dict(cor=(.74,.90,1.))
 def A(t):
@@ -72,7 +72,7 @@ def praca(t):
     a=M['praca']; z_=M['armas']; cx,cy,z,px,py=trilho([(a-1.,(1440,1330,2.10,-70,-16)),(a+.9,(1450,1270,1.14,-30,0)),(z_-.5,(1420,1300,1.22,16,12)),(z_+.3,(1410,1290,1.52,40,18)),(M['desce']+1.,(1440,1240,1.60,64,20))],t); g=float(ss(z_-.05,z_+.3,t)); F,D=PRA.ver(cx,cy,z,t,px*1.9,py*1.6,ab=.26,foco=.45,amp=6*(1+1.2*g)); F=(F**1.22)*np.array([.86,1.04,1.16])*1.05; X,Y=tela(cx,cy,z,1410,1180)
     F*=(.50+.72*np.exp(-((XX-X)/560)**2-((YY-Y-120)/760)**2))[...,None]; l=up(nz(N2,.5,t*6,0)); F*=1+(ss(.48,.7,l)*ss(.36,.1,D))[...,None]*np.array([.25,.45,.55])*.7; reluz(F,D,150,200,(.5,.8,1.05),.45,1200); raio(F,80,170,.45,t,.22,(.45,.85,1.)); raio(F,620,110,.45,t*1.1,.14,(.45,.85,1.))
     letra(F,'Camille',W/2,345,170,t,p('c','cam')-.05,z_-.15,tras=ss(.22,.28,D)*(YY>520),**CO); letra(F,'Desmoulins',W/2,510,170,t,p('c','cam')+.20,z_-.15,tras=ss(.22,.28,D)*(YY>520),**CO)
-    letra(F,'12 DE JULHO',W/2,190,84,t,i('c')+.05,z_-.3,**CO,esp=1.2)
+    letra(F,'12 DE JULHO',W/2,185,100,t,i('c')+.05,z_-.3,cor=(.84,.98,1.06),esp=1.15,escuro=.75,brilha=.3)
     letra(F,'Às armas!',W/2,470,238,t,z_-.12,M['desce']+.55,cor=(.22,.52,1.15),tras=ss(.20,.27,D),passo=.02,d=.3,brilha=.9,escuro=.55)
     papeis(F,t,p('c','sobe')-.2,z_); fagulhas(F,t*.5,40,3,.22,(.5,.9,1.),70,sz=2.4); return treme(F,*tremor(t,[z_],15,5.))
 def papeis(F,t,t0,z_):
@@ -89,7 +89,6 @@ def carta(t):
     q=M['fogo']
     if t>q:
         u=(t-q)/1.9; e=ss(0,1,u); R=(1500+560)*e*1.02; G=praca(t); F=queimar(F,G,e*1.02,520,1180,t,R=1500); am=float(min(1,u*6)*(1-ss(.62,.95,u)))
-        for j in range(7): g=(.25+j*.42)+.15*math.sin(j*5); rr=max(40,R-420); x,y=520+math.cos(g)*rr*.72,1180+math.sin(g)*rr*.8; FM['fogo'].cola(F,t+j*.37,x,y+70,260+rr*.42,fogo=1.15,den=.7*am,laco=True,espelho=j%2==0)
         brilho(F,520,1180,700,(.03,.20,.50),.7*am); fagulhas(F,t,110,22,1.3*am,sobe=330)
     return F
 # ---- 4. trinta mil fuzis
@@ -100,8 +99,8 @@ def fuzis2(F,t,a):
         u=sai(a+j*.022,a+j*.022+.55,t,2.6); s=entra(a+.50,a+1.25,t,2.2); x=(j-7)*84+r.uniform(-20,20); pr=r.uniform(.50,.78)
         if u>0 and s<1: P=plano3d(FU.shape[1],FU.shape[0],W/2+x*(1+4.2*s)+(260*s if x>0 else -260*s),H+900-u*1500+s*500,pr*(1+1.4*s),rz=-90+r.uniform(-7,7)+(x/50)*s,px=.35); cola(F,FU,FUa,P,luz=.34+.25*pr)
 def campo(t):
-    F=S3['fuzis'](q3('fuzis',t))[...,:3].copy(); u=t-M['desce']; a=float(ss(M['mil']-.6,M['mil']+.5,t)); F=F**.94*np.array([1.02,1.03,1.06]); hy=lerp(980,700,a); b=float(1-ss(M['falta'],M['falta']+.5,t)); brilho(F,W/2,hy-30,430,(.06,.26,.62),.75*b); brilho(F,W/2,hy,120,(.3,.7,1.1),.6*b); raio(F,300,240,.22,t,.10*b,(.3,.7,1.)); fumaca(F,t,.30*b,(.30,.52,.78),.7,50,-6,masc=np.exp(-((YY-hy-60)/190)**2),limiar=.44); fagulhas(F,t*.6,70,9,.6*b,(.25,.65,1.),90,sz=2.8)
-    letra(F,'14 DE JULHO',W/2,330,128,t,p('d','catorze')-.45,M['mil']-.45,**CO,esp=1.1); letra(F,'30.000',W/2,330,300,t,M['mil']-.10,M['falta']+.05,cor=(.45,.76,1.1),brilha=.8,passo=.05); letra(F,'fuzis',W/2,570,170,t,p('d','fuzis')-.1,M['falta']+.05,**CO)
+    F=S3['fuzis'](q3('fuzis',t))[...,:3].copy(); u=t-M['desce']; a=float(ss(M['mil']-.6,M['mil']+.5,t)); F=F**.94*np.array([1.02,1.03,1.06]); k=(ss(.42,.60,F[...,0])*ss(.60,.80,XX/W)*ss(430,520,YY)*(1-ss(820,900,YY)))[...,None]; F=F*(1-k)+k*np.roll(F,80,0); hy=lerp(980,700,a); b=float(1-ss(M['falta'],M['falta']+.5,t)); brilho(F,W/2,hy-30,430,(.06,.26,.62),.75*b); brilho(F,W/2,hy,120,(.3,.7,1.1),.6*b); raio(F,300,240,.22,t,.10*b,(.3,.7,1.)); fumaca(F,t,.30*b,(.30,.52,.78),.7,50,-6,masc=np.exp(-((YY-hy-60)/190)**2),limiar=.44); fagulhas(F,t*.6,70,9,.6*b,(.25,.65,1.),90,sz=2.8)
+    letra(F,'14 DE JULHO',W/2,330,128,t,p('d','catorze')-.45,M['mil']-.45,**CO,esp=1.1); letra(F,'30.000',W/2,330,300,t,M['mil']-.10,M['falta']+.05,cor=(.45,.76,1.1),brilha=.8,passo=.05); letra(F,'fuzis',W/2,1130,230,t,p('d','fuzis')-.1,M['falta']+.05,**CO)
     letra(F,'sem pólvora',W/2,1500,190,t,p('d','pólvora')-.45,M['bastilha']-.65,cor=(.60,.84,1.),brilha=.7); return F
 # ---- 5. a Bastilha
 TR=[M['tiros']-.47,M['tiros']+1.15]
@@ -109,7 +108,7 @@ def muralha(t):
     F=S3['canhao'](q3('canhao',t))[...,:3].copy(); g=float(ss(M['tiros']-.4,M['tiros']+.4,t)); F=F**1.05*(np.array([.98,1.,1.04])*(1-g)+np.array([.74,.86,1.05])*g); fumaca(F,t,.30+.35*g,(.42,.50,.60),.75,60,-30,masc=ss(1180,600,YY)*ss(0,300,YY),limiar=.48); raio(F,760,190,-.25,t,.14*(1-g),(.5,.8,1.))
     for j,(a,x,y,l) in enumerate(((.12,330,520,300),(.55,560,820,260),(.95,130,760,320),(1.45,690,900,240),(1.75,300,930,300))):
         u=t-M['tiros']-a
-        if u>0: clarao(F,x,y,t,M['tiros']+a,.45,seed=j,fum=0); FM['explosao'].cola(F,u*1.2,x,y+70,l,LZ,AZ,1.,.95,espelho=j%2==1,some=.4)
+        if u>0: clarao(F,x,y,t,M['tiros']+a,.45,seed=j,fum=0); FM['explosao'].cola(F,u*1.2,x,y+70,l,(.46,.60,.78),(.36,.34,.34),1.,.9,espelho=j%2==1,some=.4)
     letra(F,'Bastilha',W/2,330,270,t,p('d','bastilha')-.08,M['tiros']-.15,cor=(.62,.86,1.05),brilha=.6)
     for a in TR:
         u=t-a
@@ -122,11 +121,11 @@ def cano(t):
     x,y,_=ponto('fuzis',min(t,K['fuzis']['t0']+K['fuzis']['fim']-.12),'boca') if PT['fuzis'] else (W/2,H/2,1); x,y=lerp(x,W/2,min(1,u)),lerp(y,H/2,min(1,u)); r=14*math.exp(u*4.75); d=np.hypot(XX-x,YY-y)/r; G=muralha(t); k=.35+.65*min(1,u); G=cv2.warpAffine(G,np.float32(afim(W,H,x*(1-u)+W/2*u if u<1 else W/2,y*(1-u)+H/2*u if u<1 else H/2,k)),(W,H),flags=1,borderMode=cv2.BORDER_REFLECT) if k<1 else G
     an=np.arctan2(YY-y,XX-x); m=ss(1.,.93,d)[...,None]; par=ss(1.45,1.40,d)[...,None]; met=(.10+.30*np.exp(-((an+2.1)/.5)**2)+.16*np.exp(-((an-.9)/.7)**2)+.5*np.exp(-((d-1.40)/.03)**2)+.35*np.exp(-((d-1.)/.03)**2)); ris=.85+.15*np.sin(an*60+d*14); F=F*(1-par)+par*(met*ris)[...,None]*np.array([.62,.80,.98]); so=(.35+.65*ss(1.,.55,d))[...,None]; return F*(1-m)+G*m*so*(1-min(1,max(0,u-.3)))+G*m*min(1,max(0,u-.3))
 def luta(t):
-    a=M['thev']; cx,cy,z,px=trilho([(a-.5,(900,1120,1.66,-70)),(a+.9,(1500,1060,1.44,0)),(M['ponte']+1.,(2250,1020,1.50,60))],t); F,D=THE.ver(cx,cy,z,t,px*1.5,0,ab=.24,foco=.45,amp=11); F*=.72; EX=[(a+.15,1180,1180,520),(a+.75,1760,900,620),(a+1.35,2250,1150,560),(a+1.9,2480,860,560)]
+    a=M['thev']; cx,cy,z,px=trilho([(a-.5,(900,1120,1.66,-70)),(a+.9,(1500,1060,1.44,0)),(M['ponte']+1.,(2250,1020,1.50,60))],t); F,D=THE.ver(cx,cy,z,t,px*1.5,0,ab=.24,foco=.45,amp=11); F*=.88; EX=[(a+.15,1180,1230,560),(a+.75,1700,1130,640),(a+1.35,2200,1240,600),(a+1.9,2420,1090,600)]
     X,Y=tela(cx,cy,z,800,1420); fl=.9+.1*math.sin(t*14); reluz(F,D,X,Y-200,(.3,.9,1.9),1.6*fl,900)
     for j,(s,x,y,l) in enumerate(EX):
         u=t-s
-        if 0<u<2: x,y=tela(cx,cy,z,x,y); k=math.exp(-u*7); reluz(F,D,x,y-120,(.6,1.3,2.2),3.2*k,1100); brilho(F,x,y-80,520,(.10,.36,.8),.9*k); FM['explosao'].cola(F,u*1.15,x,y+120,l*z,LZ,AZ,1.15,1.1,espelho=j%2==1,some=.5); estilhas(F,x,y,u,j)
+        if 0<u<2: x,y=tela(cx,cy,z,x,y); k=math.exp(-u*7); reluz(F,D,x,y-120,(.6,1.3,2.2),3.2*k,1100); brilho(F,x,y-80,520,(.10,.36,.8),.9*k); FM['explosao'].cola(F,u*1.15,x,y+120,l*z*1.15,LE,AE,1.2,.95,espelho=j%2==1,some=.5); estilhas(F,x,y,u,j)
     for j,(dx,h) in enumerate(((-170,520),(30,720),(210,460))): FM['fogo'].cola(F,t+j*.5,X+dx*z,Y+70,h*z*.8,fogo=1.1,laco=True,espelho=j==1,den=.8)
     fumaca(F,t,.55,(.26,.32,.42),.8,60,-80,masc=ss(1300,300,YY),limiar=.47); fagulhas(F,t,130,12,1.2,sobe=250); return treme(F,*tremor(t,[e[0] for e in EX],20,6.))
 def estilhas(F,x,y,u,sem):
@@ -141,7 +140,8 @@ def ponte(t):
         x,y,e=ponto('ponte',t,k)
         if e<4 and -400<x<W+400: fl=.9+.1*math.sin(t*15+j*2); FM['fogo'].cola(F,t+j*.9,x,y+30*e,150*e,fogo=1.2,laco=True,espelho=j==1,den=.6); brilho(F,x,y-30*e,150*e,(.04,.22,.55),.5*fl)
     if t<c+.2: fumaca(F,t,.4*(1-ss(c-.3,c+.2,t)),(.30,.36,.44),.8,50,-40,masc=ss(700,1500,YY),limiar=.46)
-    if v>-.02: x,y,e=ponto('ponte',min(t,c+.9),'chao'); k=1+max(0,v)*.55; FM['poeira'].cola(F,v+.04,x,min(y,H)+90,1500*k,(.50,.70,.95),(.30,.28,.28),.3,1.15*(1-ss(.7,1.7,v)),some=.5); FM['poeira'].cola(F,v+.10,x-60,min(y,H)+210,2100*k,(.44,.62,.84),(.26,.25,.25),.3,.8*(1-ss(.5,1.4,v)),espelho=True,some=.5)
+    b=float(ss(44.5,45.0,t)*(1-ss(45.7,46.5,t))); F=F*(1+2.8*b/(1+2.5*F))+b*np.array([.050,.036,.026],'f4')*(1+np.exp(-((XX-W/2)/420)**2-((YY-1080)/420)**2))[...,None]
+    if v>-.02: x,y,e=ponto('ponte',min(t,c+.6),'chao'); k=1+max(0,v)*.55; FM['poeira'].cola(F,v+.04,x,min(y,H)+90,1500*k,(.50,.70,.95),(.30,.28,.28),.3,1.15*(1-ss(.5,1.15,v)),some=.5); FM['poeira'].cola(F,v+.10,x-60,min(y,H)+210,2100*k,(.44,.62,.84),(.26,.25,.25),.3,.8*(1-ss(.4,1.0,v)),espelho=True,some=.5)
     fagulhas(F,t,50,15,.7*(1-float(ss(M['dentro'],M['dentro']+.6,t))))
     n=float(ss(M['dentro'],M['dentro']+.5,t)); fumaca(F,t,.16*n,(.20,.40,.62),.9,10,-20,limiar=.45)
     letra(F,'7 presos',W/2,1480,240,t,M['sete']-.10,M['rei2']+.25,cor=(.50,.80,1.1),brilha=.8); return treme(F,*tremor(t,[c],40,5.))
@@ -151,8 +151,8 @@ def rua(t):
     for x,y in((-60,1500),(1150,1500)): reluz(F,D,x,y,(.3,.9,1.9),1.7*fl,1000)
     for j,(s,x,y,l) in enumerate(((a+.05,540,1250,1500),(a+.75,200,1100,800),(a+1.35,930,1000,760),(a+2.1,330,1000,700))):
         u=t-s
-        if 0<u<2.2: k=math.exp(-u*6); reluz(F,D,x,y-200,(.6,1.3,2.2),2.6*k,1200); FM['explosao'].cola(F,u,x,y+150,l,LZ,AZ,1.15,1.1,espelho=j%2==1,some=.5)
-    for j,(x,l) in enumerate(((20,620),(330,430),(820,470),(1060,640))): FM['fogo'].cola(F,t+j*.6,x,H+80,l*(1+.06*math.sin(t*2+j)),fogo=1.15,laco=True,espelho=j%2==1)
+        if 0<u<2.2: k=math.exp(-u*6); reluz(F,D,x,y-200,(.6,1.3,2.2),1.5*k,1200); FM['explosao'].cola(F,u,x,y+150,l,LE,AE,1.2,.95,espelho=j%2==1,some=.5)
+    for j,(x,l) in enumerate(((20,620),(330,430),(820,470),(1060,640))): FM['fogo'].cola(F,t+j*.6,x,H+310,1.2*l*(1+.06*math.sin(t*2+j)),fogo=1.15,laco=True,espelho=j%2==1)
     fumaca(F,t,.5,(.18,.28,.46),.8,50,-90,masc=ss(1500,200,YY),limiar=.48); fagulhas(F,t,170,31,1.4,sobe=300); return F
 def rei(t,fundo):
     a=M['revol']; n=q3('rei',t); e=float(ss(M['rei2']+.10,M['rei2']+.95,t)); u=t-a
@@ -162,9 +162,9 @@ def rei(t,fundo):
     if u<.2: brilho(F,vx[0]-160,vx[1]-240,640,(.02,.11,.28),.62*fl*e); r=float(ss(M['nao'],a,t)); brilho(F,W/2,1350,700,(.02,.10,.40),.55*r*(1-ss(0,.2,u)))
     if u<2.0: S3['rei'].cola(F,n,al=e,dy=(1-e)*260,k=1+.25*(1-e))
     if u<.12: FM['fogo'].cola(F,t,vx[0],vx[1]+34+(1-e)*260,118,fogo=1.35*e,laco=True,den=.35*e,vel=.55); brilho(F,vx[0],vx[1]-60,90,(.2,.55,1.),.55*fl*e)
-    if u>=0: F+=1.1*math.exp(-u*11)*np.array([.5,.85,1.1]); estilhas(F,W/2,820,u,77) if u<1.4 else None
+    if u>=0: F+=.75*math.exp(-u*12)*np.array([.5,.85,1.1]); estilhas(F,W/2,820,u,77) if u<1.4 else None
     letra(F,'É uma revolta?',W/2,1640,150,t,p('f','revolta')-.55,M['nao']-.10,**CO); letra(F,'Não.',W/2,1640,210,t,M['nao']-.05,a-.15,cor=(.30,.60,1.15),brilha=.8)
-    letra(F,'Revolução',W/2,480,222,t,a+.0,cor=(.42,.74,1.12),brilha=1.,passo=.03,d=.4,escuro=.6); return treme(F,*tremor(t,[a,a+.75,a+1.35,a+2.1],42,4.5))
+    letra(F,'Revolução',W/2,480,222,t,a+.0,cor=(.42,.74,1.12),brilha=1.,passo=.03,d=.4,escuro=.75); return treme(F,*tremor(t,[a,a+.75,a+1.35,a+2.1],42,4.5))
 # ---- o take
 def quadro(t):
     m=M

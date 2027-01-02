@@ -25,5 +25,5 @@
 - Música: *Inevitable*, OpenGameArt, CC0.
 - Sons a mais, todos Freesound CC0: 834338, 867053, 675085, 563011, 187767, 675623, 560510, 366086, 132929, 784229, 701710, 721363, 856173, 704523, 728417, 530161, 486199, 424790, 621849.
 - 3D, Poly Haven, CC0: canhão `cannon_01`, castiçal `wooden_candlestick`, texturas `medieval_blocks_05`, `dark_wooden_planks`, `cobblestone_floor_08`, luz `mirrored_hall`, `fireplace`, `dikhololo_night`.
-- Fumaça, fogo e explosões: simulação própria (`motor/fumaca3d.py`).
+- Fumaça, fogo e explosões: geração própria (`motor/baforada.py` e `motor/fumaca3d.py`).
 - O campo de fuzis, a ponte, o corredor e os lampiões são ilustração, não reconstituição. O canhão é um modelo genérico.

@@ -3,7 +3,7 @@ fumaca3d.py receita saida_dir  -> quadros .npz com 4 camadas: luz (lado iluminad
 Cada receita descreve fontes, câmera e luz. Só precisa rodar uma vez: o resultado vira biblioteca do canal."""
 import torch,math,sys,os,time,numpy as np,cv2
 import torch.nn.functional as Fn
-torch.set_grad_enabled(False)
+torch.set_grad_enabled(False); torch.set_flush_denormal(True)
 def lin(n): return (torch.arange(n,dtype=torch.float32)+.5)/n*2-1
 class Gas:
     """eixos: x=para o lado, y=altura, z=fundo. tamanho em metros; velocidades em m/s"""
@@ -58,9 +58,15 @@ class Gas:
         iv=1/torch.where(dr.abs()<1e-6,torch.full_like(dr,1e-6),dr); t1=(cen-esc-o)*iv; t2=(cen+esc-o)*iv; tn=torch.minimum(t1,t2).amax(-1).clamp(min=.02); tf=torch.maximum(t1,t2).amin(-1); ok=tf>tn; dt=((tf-tn).clamp(0)/passos); j=torch.rand(h,w,generator=s.g)
         X,Y,Z=s.pos(True); P=torch.stack([X,Y,Z],-1)-cen; cl=torch.stack([(P*a).sum(-1),(P*b).sum(-1),-(P*l).sum(-1)],-1)/R; sh=Fn.grid_sample(S[None,None],cl[None],align_corners=False,padding_mode='border')[0,0]; up=lambda q:Fn.interpolate(q,size=s.hn,mode='trilinear',align_corners=False)[0,0]
         vol=torch.stack([s.d,s.d*sh,s.d*up(A),s.d*up(gl)*fogo_luz*3,s.f.clamp(0)**1.5])[None]; tr=torch.ones(h,w); out=torch.zeros(4,h,w)
+        # só calcula onde há fumaça e onde ainda passa luz
+        q=8; oc=Fn.max_pool3d((s.d+s.f)[None,None],q,q,ceil_mode=True); oc=(Fn.max_pool3d(oc,3,1,1)[0,0]>1e-3); oz,oy,ox=oc.shape; oc=oc.reshape(-1); nh=torch.tensor([s.hn[2],s.hn[1],s.hn[0]])/q; lim=torch.tensor([ox-1,oy-1,oz-1]); tr=tr.reshape(-1); out=out.reshape(4,-1); dr=dr.reshape(-1,3); tn,dt,j,ok=[k.reshape(-1) for k in(tn,dt,j,ok)]; viv=ok.nonzero()[:,0]
         for i in range(passos):
-            p=o+dr*(tn+dt*(i+j))[...,None]; d=Fn.grid_sample(vol,((p-cen)/esc)[None,None],align_corners=False,padding_mode='zeros')[0,:,0]; e=torch.exp(-d[0]*dt*forca)*ok+(~ok); w_=tr*(1-e)/(d[0]+1e-5); out[0]+=w_*d[1]; out[1]+=w_*d[2]; out[2]+=tr*d[4]*dt*9*ok+w_*d[3]; tr=tr*e
-        out[3]=1-tr; return out.permute(1,2,0).numpy()
+            if i%8==7: viv=viv[tr[viv]>.006]
+            if not len(viv): break
+            u=(o+dr[viv]*(tn[viv]+dt[viv]*(i+j[viv]))[:,None]-cen)/esc; c=((u*.5+.5)*nh).long().clamp(min=0); c=torch.minimum(c,lim); m=oc[c[:,2]*oy*ox+c[:,1]*ox+c[:,0]].nonzero()[:,0]
+            if not len(m): continue
+            k=viv[m]; d=Fn.grid_sample(vol,u[m][None,None,None],align_corners=False,padding_mode='zeros')[0,:,0,0]; T=tr[k]; D=dt[k]; e=torch.exp(-d[0]*D*forca); w_=T*(1-e)/(d[0]+1e-5); out[0,k]+=w_*d[1]; out[1,k]+=w_*d[2]; out[2,k]+=T*d[4]*D*9+w_*d[3]; tr[k]=T*e
+        out[3]=1-tr; return out.reshape(4,h,w).permute(1,2,0).numpy()
 def salva(o,i,q): np.savez_compressed(f'{o}/{i:03d}.npz',a=(np.clip(q,[0,0,0,0],[1,1,4,1])*np.array([255,255,63.75,255])+.5).astype('u1'))
 def cor(q,luz=(1.,.97,.93),amb=(.34,.36,.40),fogo=1.):
     """prévia em cores (BGR) sobre fundo escuro"""
@@ -82,7 +88,7 @@ REC={
  'nuvem':R(g=(80,80,64,.1),n=46,f=[J((x,y,1.6),.95,(x*-.5,.4,-5.5),0,.5,den=1.5,temp=.7,abre=1.5) for x in(-2.6,-.9,.9,2.6) for y in(1.2,3.2,5.4,7.)],p=dict(sobe=1.0,some=.05,tur=.30),cam={'frente':((0,4.,-7.5),(0,4.,2),56,(288,512),9.)}),
 }
 if __name__=='__main__':
-    nm,o=sys.argv[1],sys.argv[2]; torch.set_num_threads(int(os.environ.get('NT','4'))); c=REC[nm]; nx,ny,nz,dx=c['g']; G=Gas(nx,ny,nz,dx,alta=int(os.environ.get('ALTA','2')),chao=c.get('chao',True),semente=3); sub=2; t=0.; os.makedirs(o,exist_ok=True); t0=time.time(); pv=[]; aq=c.get('aq',0); lim=int(os.environ.get('LIM','999'))
+    nm,o=sys.argv[1],sys.argv[2]; torch.set_num_threads(int(os.environ.get('NT','1'))); c=REC[nm]; nx,ny,nz,dx=c['g']; G=Gas(nx,ny,nz,dx,alta=int(os.environ.get('ALTA','2')),chao=c.get('chao',True),semente=3); sub=2; t=0.; os.makedirs(o,exist_ok=True); t0=time.time(); pv=[]; aq=c.get('aq',0); lim=int(os.environ.get('LIM','999'))
     for i in range(-aq,min(lim,c['n'])):
         for _ in range(sub): G.passo(1/30/sub,c['f'],t,**c['p']); t+=1/30/sub
         if i<0: continue

@@ -7,12 +7,31 @@ Peças prontas para fazer um vídeo novo sem recomeçar do zero. Cada vídeo mor
 | 1. Voz | `gravar.py` | `~/tools/voxcpm/.venv/bin/python ../../motor/gravar.py roteiro.json voz/tomadas 2 4 6` |
 | 2. Montar a voz | `montar_voz.py` | `~/tools/voxcpm/.venv/bin/python ../../motor/montar_voz.py roteiro.json voz/tomadas pausas.json` cria `voz/narracao.wav` e `timing.json` |
 | 3. Pinturas | `preparar.py` | `ampliar(imagem, vezes)` e `profundidade(imagem)`; salvar em `arte/nome.png` e `arte/nome_d.npy` |
-| 4. Cenas | `take.py` | `cenas.py` do vídeo importa tudo daqui; `folha.sh 1 2.5 4` mostra esses instantes em `fo.jpg` |
+| 4. Cenas | `take.py` | `cenas.py` do vídeo importa tudo daqui (modelo mais novo: `videos/02-revolucao-francesa/v2/cenas.py`); `folha.sh 1 2.5 4` mostra esses instantes em `fo.jpg` |
 | 5. Sons | `buscar_som.py`, `som.py` | `buscar_som.py "musket shot"` lista sons CC0 do Freesound; `trilha.py` do vídeo mistura em `mix.wav` a -14 LUFS |
 | 6. Vídeo | `take.py` | `python3 cenas.py video v.mp4` |
 | 7. Conferência | `salto.py`, `tira.py`, `clareza.sh` | cortes secos, tira de quadros e voz entendida por cima do som |
 
+## 3D e fumaça
+| Peça | Para quê | Como roda |
+|---|---|---|
+| `mundo3d.py` | cena 3D no Blender (modelo, luz, câmera, névoa) | `AM=6 ESC=80 DP=FAST DQ=BALANCED ~/tools/blender/.venv/bin/python v2/mundo.py cena ini fim pasta [passo]` |
+| `baforada.py` | fumaça e explosão volumétricas | `~/tools/sep/.venv/bin/python motor/baforada.py explosao saida` |
+| `fumaca3d.py` | chama (`fogo`) por simulação de gás | igual ao de cima |
+| `fumaca/` | biblioteca pronta: `canhao`, `explosao`, `poeira`, `nuvem`, `fogo` | `Fum('.../fumaca/explosao').cola(F, segundos, x, y, largura)` |
+
+Em `take.py`: `Seq` cola quadros 3D, `Fum` cola fumaça, `reluz` ilumina o relevo da pintura, `letra` escreve letra a letra, `Cacos` quebra a tela.
+A voz do canal é `vozes/voz_canal.wav`, já usada por padrão em `gravar.py`.
+
+Ordem: voz, tempos (`v2/tempos.py`), prévia 3D em baixa com `C3=v2/r3d_pre/`, folhas de conferência, 3D final, vídeo.
+
 ## Regras aprendidas
+- Antes de gerar fumaça nova, olhar `fumaca/`. Mudar cor, tamanho, giro e espelho já dá outra cara.
+- Fumaça e Blender juntos: cada processo de fumaça com uma linha só (`NT=1`, o padrão). Com quatro, fica dez vezes mais lento.
+- Simulação em malha pequena vira bola lisa. Para nuvem e explosão, usar `baforada.py`.
+- Chama precisa da base fora da tela ou escondida atrás de algo.
+- Ponto 3D que passa atrás da câmera inverte na tela: parar de seguir antes.
+- Sílaba forte errada na voz: escrever com acento no roteiro ("París") resolve.
 - Gravar a voz e renderizar ao mesmo tempo deixa os dois lentos. Fazer um de cada vez.
 - Trecho com erro não pede vídeo inteiro: `python3 cenas.py r/03.mp4 303 405` refaz só aquele pedaço e o `ffmpeg` junta de novo por `r/l.txt`.
 - Transição é sempre um objeto da própria cena (moeda, carta, fuzil, fumaça, vela). Sem fundo preto e sem corte.

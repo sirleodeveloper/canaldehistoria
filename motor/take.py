@@ -161,9 +161,10 @@ class Fum:
         n=u*FPS*vel
         if u<0 or (n>=s.N-1 and not laco) or not s.N: return
         if laco:
-            m=s.N*3//4; n=n%m; a=s.le(int(n)); q=n-(m-s.N//4)
+            m=s.N*3//4; n=n%m+s.N//4; a=s.le(min(s.N-1,int(n))); q=n-m
             if q>0: a=a*(1-q/(s.N//4))+s.le(int(q))*(q/(s.N//4))
         else: f=n-int(n); a=s.le(int(n))*(1-f)+s.le(min(s.N-1,int(n)+1))*f; den=den*min(1,(s.N-1-n)/(some*FPS*vel))
+        if laco: a=a*ss(.80,.62,np.arange(a.shape[0],dtype='f4')/a.shape[0])[:,None,None]
         if espelho: a=a[:,::-1]
         h,w=a.shape[:2]; e=larg/w; t=math.radians(rot); R=np.array([[math.cos(t),-math.sin(t)],[math.sin(t),math.cos(t)]])*e; M=np.c_[R,np.array([x,y])-R@[w*ax,h*ay]]; a=cv2.GaussianBlur(a,(0,0),.7) if e>4 else a; a=cv2.warpAffine(a,M,(W,H),flags=cv2.INTER_CUBIC if e>2 else 1).clip(0)
         al=(1-(1-a[...,3:].clip(0,.999))**den); al=al if tras is None else al*(1-tras[...,None]); g=al/(a[...,3:]+1e-3); F*=1-al; F+=g*(a[...,:1]*np.array(luz,'f4')+a[...,1:2]*np.array(amb,'f4')); k=a[...,2]*fogo*min(1,den); k=k if tras is None else k*(1-tras); F+=np.stack([(k*.20)**2.0,(k*.56)**1.45,(k*1.05)**.95],-1)
