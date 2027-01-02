@@ -1,1 +1,1 @@
-{"a":0.5,"b":0.5,"c":0.5,"d":0.55,"e":0.6,"f":0.6,"fim":1.3,"troca":{"louvre":"luvre","lúvre":"luvre","vincenzo":"vintchenzo","peruggia":"perudja","perúdja":"perudja","paris":"parís","1911":"mil"}}
+{"a": 0.5, "b": 0.5, "c": 0.5, "d": 0.55, "e": 0.6, "f": 0.6, "fim": 1.3, "troca": {"louvre": "luvre", "lúvre": "luvre", "vincenzo": "vintchenzo", "peruggia": "perudja", "perúdja": "perudja", "paris": "parís", "1911": "mil"}, "fixa": {"b": 4}, "dentro": {"c": [["só", 0.35]], "e": [["por", 0.3]], "f": [["mas", 0.5]]}}
