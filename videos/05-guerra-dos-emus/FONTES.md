@@ -28,3 +28,12 @@
 
 ## Voz
 - `vozes/voz_canal.wav`.
+- "Major" foi regravado nos trechos C e F (tomadas 15 e 12), escrito "majór" e "májor" só para a leitura sair certa.
+
+## Música
+- *The Liberty Bell*, John Philip Sousa (1893; autor morto em 1932, domínio público), gravação de 2017 da Banda dos Fuzileiros dos EUA, obra do governo dos EUA, domínio público. Arquivo: https://commons.wikimedia.org/wiki/File:Sousa%27s_%22The_Liberty_Bell%22_-_United_States_Marine_Band_(2017).mp3
+- Pode soar conhecida: é também a abertura do programa Monty Python. Aqui é outra gravação, livre.
+
+## Sons (Freesound, todos CC0)
+- Novos: 861137 (grunhido de emu de verdade), 319224 (passos em terra), 165394 (metralhadora), 490309 (cápsulas caindo), 505820 (carro antigo), 828939 (buzina de 1933), 324893 (vaia).
+- Dos vídeos anteriores: 547980 (papel), 336888 (madeira), 336381 (lápis), 470710 (carimbo), 273395 (batidas no chão).

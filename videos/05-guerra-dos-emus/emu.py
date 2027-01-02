@@ -21,15 +21,15 @@ def _p():
 def _rot(p,ang): q=np.radians(-ang); R=np.array([[np.cos(q),-np.sin(q)],[np.sin(q),np.cos(q)]]); return np.c_[R,np.array(p)-R@np.array(p)]
 def _mul(a,b): return np.r_[a,[[0,0,1]]][:2]@np.r_[b,[[0,0,1]]]
 TAM=2700; OX,OY=560,330                                        # tela e deslocamento da foto dentro dela
-def emu(h,pesc=0,cab=0,a=(0,0),b=(-14,10),quepe=None,corpo=0,tom=1.):
-    k=h/1730.; n=int(TAM*k); S=np.array([[k,0,OX*k],[0,k,OY*k]]); o=np.zeros((n,n,4),'f4'); P=_p()
+def emu(h,pesc=0,cab=0,a=(0,0),b=(-14,10),quepe=None,corpo=0,tom=1.,jan=(0,0,2700,2700)):
+    k=h/1730.; x0,y0,x1,y1=jan; S=np.array([[k,0,(OX-x0)*k],[0,k,(OY-y0)*k]]); n,m=int((x1-x0)*k),int((y1-y0)*k); o=np.zeros((m,n,4),'f4'); P=_p()
     def cola(i,M,l=1.):
-        g=i.copy(); g[...,:3]*=l*g[...,3:]; g=cv2.warpAffine(g,np.float32(_mul(S,M)),(n,n),flags=cv2.INTER_AREA if k<.6 else 1); o[:]=o*(1-g[...,3:])+g
+        g=i.copy(); g[...,:3]*=l*g[...,3:]; g=cv2.warpAffine(g,np.float32(_mul(S,M)),(n,m),flags=cv2.INTER_AREA if k<.6 else 1); o[:]=o*(1-g[...,3:])+g
     C=_rot(Q,-corpo)
     for (x,y),l in((b,.66),(a,1.)): x1=_mul(C,_rot(Q,x)); cola(P['canela'],_mul(x1,_rot(J,y)),l*tom); cola(P['coxa'],x1,l*tom)
     G=_mul(C,_rot(N,-pesc)); cola(P['pes'],G,tom); cola(P['corpo'],C,tom); K=_mul(G,_rot(CB,-cab)); cola(P['cabeca'],K,tom)
     if quepe is not None:                                        # quepe: centro da base na cabeça
-        H,W=quepe.shape[:2]; e=345/W; M=_mul(K,_mul(np.array([[1,0,1318],[0,1,455.]]),_mul(_rot((0,0),4),np.array([[e,0,-W*e*.5],[0,e,-H*e*.86]])))); cola(quepe,M)
+        H,W=quepe.shape[:2]; e=345/W; M=_mul(K,_mul(np.array([[1,0,1318],[0,1,444.]]),_mul(_rot((0,0),4),np.array([[e,0,-W*e*.5],[0,e,-H*e*.86]])))); cola(quepe,M)
     o[...,:3]/=np.maximum(o[...,3:],1e-3); return np.clip(o,0,1)
 @lru_cache(None)
 def quepe():
