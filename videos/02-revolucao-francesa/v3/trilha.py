@@ -71,7 +71,7 @@ camada(784229,[T9['pon']-.35,T9['pon'],ce+.3,ce+.38],[0,.8,1.6,0],-11,a=6,bus='s
 put(rev(al(rec(F(336888),1.0,1.1,fim=.7,vel=.78,lp=750)),.35),G,-4); put(sub(2.4,88,24),G,-4); put(al(rec(F(132929),0,1.6,fim=1.1)),G+.01,-7); put(rec(F(486199),25.9,1.9,ini=.1,fim=.9,hp=160),T9['povo']+.25,-14,'amb')
 put(whoosh(1.2,100,2800,.9),T9['fim']-1.05,-8)
 # o rei: tudo some, só o coração e a tensão; corta junto com a última sílaba
-Z=T9['fimf']+.05; d0=T9['fim']-.1; put(sub(3.,54,30),T9['fim']+.02,-6); folha(T9['rei']-.2,-14); folha(T9['rev']-.1,-12); folha(T9['nao']-.05,-10,0,.8)
+Z=T9['fimf']+.05; d0=T9['fim']-.1; put(sub(3.,54,30),T9['fim']+.02,-6); folha(T9['rei']-.2,-14); folha(T9['rev']-.1,-12); folha(T9['nao']-.22,-17,0,.8); put(sub(2.2,62,30),T9['nao']+1.28,-9); folha(T9['e2']-.05,-14,0,.8)
 camada(621849,[d0,T9['rei'],T9['rev'],T9['nao'],T9['e2'],Z-.04,Z],[0,.3,.5,.75,1.05,1.6,0],-7,a=max(0,28-(T9['e2']-d0)))
 x=pad((38,45,50,51),Z-d0,a=1.5,r=.05,br=900); x=x/np.abs(x).max(); put(curva(x[:,:int((Z-d0)*SR)],[0,1.5,T9['nao']-d0,Z-d0-.03,Z-d0],[0,.5,.7,1.15,0]),d0,-11,'amb')
 t=T9['fim']+.25; i=.95
