@@ -173,10 +173,10 @@ def s4d(t):
         if b>0: poe(F,g['v'],540+(n%25-12)*36.2*z,860+(n//25-19.5)*34*z,b*z*(1+.05*math.sin(t*9+j)),alt=.8)
     bate(F,g['s'],540,1670,t,T4['doz']-.06,rot=-4,sd=6); return F
 # ---------------------------------------------------------------- 5 o caminhão
-T5=dict(ini=T4['fim'],bot=p('e','botaram'),met=p('e','metralhadora'),cam=p('e','caminhão'),mas=p('e','mas')-.26,cor=p('e','corriam'),fim=J['f']['s']-.30)
+T5=dict(ini=T4['fim'],bot=p('e','botaram'),met=p('e','metralhadora'),cam=p('e','caminhão'),mas=p('e','mas')-.26,cor=p('e','mais'),fim=J['f']['s']-.30)
 @guarda(None)
 def g5():
-    f=dict(bg=fundo(51,.5,'ba',-2),ce=faixa(1040,1200,CEU,9),ch=Cam(chapada(1500,700)),ca=Cam(rc('caminhao',w=1000,esp=1)),s=Cam(rc('soldado2',h=780)),a=Cam(arma(640)),pb=T_('Plano B',230,CREME,PRETO,0,mx=70),b2=fundo(53,.5,'ba',-1.5),tr=faixa(1060,1240,TRIGO,9),cm=T_('Corriam mais',160,CREME,VM,0,mx=60)); return f
+    f=dict(bg=fundo(51,.5,'ba',-2),ce=faixa(1040,1200,CEU,9),ch=Cam(chapada(1500,700)),ca=Cam(rc('caminhao',w=1000,esp=1)),s=Cam(rc('soldado2',h=780)),a=Cam(arma(640)),pb=T_('Plano B',230,CREME,PRETO,0,mx=70),b2=fundo(53,.5,'ba',-1.5),tr=faixa(1060,1240,TRIGO,9),cm=T_('Mais rápidos',160,CREME,VM,0,mx=60)); return f
 def carro(F,x,y,k,t,ts=-9,ta=-9,f=1.):
     """caminhão aos solavancos, com o soldado e a metralhadora em cima"""
     g=g5(); b=f*(7*math.sin(t*17)+5*math.sin(t*29+1)); r=f*(1.3*math.sin(t*13)+.7*math.sin(t*23)); S=sai(ts,ts+.3,t); c=(x,y+b*k,1,r)

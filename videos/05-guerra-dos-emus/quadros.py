@@ -108,7 +108,7 @@ def q5a():
 def q5b():
     t=jornal(53,.5,'ba',-1.5); cola(t,guache(1060,1240,TRIGO,9),540,780); cola(t,chapada(1300,640),540,1610,B); cola(t,rc('caminhao',w=520,esp=1),800,720,B)
     for j,(x,y,h) in enumerate(((350,640,430),(720,1010,620),(390,1210,720))): cola(t,ave(h,j,11,1),x,y,B)
-    cola(t,tira('Corriam mais',160,CREME,VM,-3,mx=60),540,1710); salva(t,'05b-os-emus-correm-mais')
+    cola(t,tira('Mais rápidos',160,CREME,VM,-3,mx=60),540,1710); salva(t,'05b-os-emus-correm-mais')
 def q6a():
     t=jornal(61,.5,'ab',1.5); cola(t,guache(1040,1300,OLIVA,5),540,840); cola(t,chapada(1300,560),540,1660,B); i=caixa(emu(1700,pesc=0,quepe=quepe()),.3); H,Q=i.shape[:2]; i=i[:int(H*.42),int(Q*.775):]; cola(t,recorte(i,13,3),735,560,B); cola(t,rc('tanque',w=1020),540,1120,B); cola(t,tira('Como tanques',142,CREME,PRETO,-3,mx=60),540,1660); salva(t,'06a-como-tanques')
 def q6b():

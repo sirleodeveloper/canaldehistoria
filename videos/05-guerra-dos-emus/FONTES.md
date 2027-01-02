@@ -28,7 +28,7 @@
 
 ## Voz
 - `vozes/voz_canal.wav`.
-- "Major" foi regravado nos trechos C e F (tomadas 15 e 12), escrito "majór" e "májor" só para a leitura sair certa.
+- "Major" foi regravado nos trechos C e F (tomadas 15 e 23), escrito "majór" só para a leitura sair certa, e conferido com `motor/fonemas.py`.
 
 ## Música
 - *The Liberty Bell*, John Philip Sousa (1893; autor morto em 1932, domínio público), gravação de 2017 da Banda dos Fuzileiros dos EUA, obra do governo dos EUA, domínio público. Arquivo: https://commons.wikimedia.org/wiki/File:Sousa%27s_%22The_Liberty_Bell%22_-_United_States_Marine_Band_(2017).mp3
