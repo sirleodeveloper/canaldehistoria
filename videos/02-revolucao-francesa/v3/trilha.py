@@ -76,7 +76,7 @@ camada(621849,[d0,T9['rei'],T9['rev'],T9['nao'],T9['e2'],Z-.04,Z],[0,.3,.5,.75,1
 x=pad((38,45,50,51),Z-d0,a=1.5,r=.05,br=900); x=x/np.abs(x).max(); put(curva(x[:,:int((Z-d0)*SR)],[0,1.5,T9['nao']-d0,Z-d0-.03,Z-d0],[0,.5,.7,1.15,0]),d0,-11,'amb')
 t=T9['fim']+.25; i=.95
 while t<Z-.5: put(heartb(),t,-7+4*(t-T9['fim'])/(Z-T9['fim'])); t+=i; i=max(.46,i*.90)
-put(sub(.95,96,30),T9['rvl']-.03,-3); put(rev(al(rec(F(336888),1.0,.7,fim=.4,vel=.7,lp=900)),.2),T9['rvl']-.03,-6)
+put(sub(.95,80,30),T9['rvl']-.03,-7); put(rev(al(rec(F(336888),1.0,.7,fim=.4,vel=.7,lp=900)),.2),T9['rvl']-.03,-13)
 # música: 29,58 s dela (a virada) cai em "às armas"; cala no tiro que falha e some antes do rei
 x=ld('../v2/snd/musica-inevitable.mp3'); x/=np.sqrt((x**2).mean()); n=int(DUR*SR); g=np.arange(n)/SR; off=29.58-T6['ar']; A1=np.stack([np.interp((g+off)*SR,np.arange(x.shape[1]),c) for c in x])
 q=T7['tiro']; vol=np.interp(g,[0,.25,TC-.08,TC,T5['fim'],T6['ar']-.1,T6['ar']+.1,q-.75,q-.1,T8['ini'],T8['na'],T9['tir'],T9['pon']-.1,G,T9['ent']+.5,T9['fim']-.3,T9['fim']+.3],[0,1.5,1.5,.7,1.3,1.5,1.7,1.4,0,0,1.1,1.3,.95,.8,1.6,1.5,0]); put(bp(A1*vol,45)*.09,0,2.,'mus')
