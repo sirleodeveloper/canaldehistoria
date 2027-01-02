@@ -26,15 +26,15 @@ A voz do canal é `vozes/voz_canal.wav`, já usada por padrão em `gravar.py`.
 Ordem: voz, tempos (`v2/tempos.py`), prévia 3D em baixa com `C3=v2/r3d_pre/`, folhas de conferência, 3D final, vídeo.
 
 ## Colagem de papel em 2D (modelo mais rápido, sem Blender)
-Modelo: `videos/02-revolucao-francesa/v3/`. `base.py` tem as peças, `quadros.py` monta os quadros parados para aprovação, `anima.py` anima, `trilha.py` faz o som.
+Modelo: `videos/03-mona-lisa/`. `motor/colagem.py` tem as peças e `motor/animacao.py` os movimentos; no vídeo, `quadros.py` monta os quadros parados para aprovação, `anima.py` anima, `trilha.py` faz o som. Rodar na pasta do vídeo com `PYTHONPATH=../../motor`; `olha.sh` monta a folha de conferência em paralelo.
 
 | Função | Para quê |
 |---|---|
-| `papel`, `jornal`, `cartao`, `tira` (`base.py`) | fundo de jornal gasto, cartão e tira com texto |
-| `recorte`, `meiotom`, `sepia` (`base.py`) | borda branca de tesoura e impressão antiga |
-| `bate` (`anima.py`) | papel que cai na mesa com sombra e pancada |
-| `poe`, `chao`, `letreiro`, `impacto` (`anima.py`) | colar peça, mover a mesa, letra, tremida |
-| `pano`, `folha`, `perto` (`anima.py`) | transições: câmera corre, folha rasgada cobre, mergulho |
+| `papel`, `jornal`, `cartao`, `tira` (`colagem.py`) | fundo de jornal gasto, cartão e tira com texto |
+| `recorte`, `meiotom`, `sepia` (`colagem.py`) | borda branca de tesoura e impressão antiga |
+| `bate` (`animacao.py`) | papel que cai na mesa com sombra e pancada |
+| `poe`, `chao`, `letreiro`, `impacto` (`animacao.py`) | colar peça, mover a mesa, letra, tremida |
+| `pano`, `folha`, `perto` (`animacao.py`) | transições: câmera corre, folha rasgada cobre, mergulho |
 
 Ordem: voz, `quadros.py` para aprovar, `python3 anima.py marcas`, `python3 anima.py folha saida.jpg 1 2.5 4`, `python3 trilha.py`, `OMP_NUM_THREADS=1 python3 anima.py video v.mp4`.
 
