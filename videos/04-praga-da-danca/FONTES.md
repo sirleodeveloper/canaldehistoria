@@ -12,8 +12,16 @@
 - Wikimedia Commons, domínio público: gravura da epidemia, c. 1600 (`Dancingplague2 (alt).jpg`).
 - Letra: DM Serif Display (OFL).
 
+## Som
+- Música: *Castle Dance Loop*, Freesound 695628, CC0. A velocidade acompanha a dança: normal, lenta depois de "só piorou", e parada quando a fala diz que não havia música, quando a dança é proibida e na última palavra.
+- Novos, todos Freesound CC0: 273395 (pés descalços na madeira), 554655 (sino), 796519 (rio e pássaros), 432350 (líquido), 260864 (bordão de gaita).
+- Dos vídeos 2 e 3, também CC0: 547980, 336888, 384401, 336381, 470710, 573681. O resto é gerado por `motor/som.py`.
+- Voz: `vozes/voz_canal.wav`.
+
 ## Encenação
 - Não há retrato da mulher. Ela é uma dançarina de Beham (1546), separada do par, com um braço e uma perna repetidos e o vestido pintado de vermelho.
 - Os outros dançarinos são camponeses em festa nas gravuras da época, não os doentes.
 - O altar não é o de São Vito: as imagens são de Santa Ana, da Virgem e de outras santas.
 - O esqueleto com o médico faz parte da gravura de Holbein (série da Dança da Morte).
+- O líquido do frasco foi pintado de vermelho, o barco de Hollar e dois esqueletos foram recortados para se mover, e o verso das portas do altar é pintura nossa.
+- As portas do salão, o palco, a receita, o carimbo "PROIBIDO" e os fios de marionete são desenho nosso.

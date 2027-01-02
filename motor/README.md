@@ -26,7 +26,7 @@ A voz do canal é `vozes/voz_canal.wav`, já usada por padrão em `gravar.py`.
 Ordem: voz, tempos (`v2/tempos.py`), prévia 3D em baixa com `C3=v2/r3d_pre/`, folhas de conferência, 3D final, vídeo.
 
 ## Colagem de papel em 2D (modelo mais rápido, sem Blender)
-Modelo: `videos/03-mona-lisa/`. `motor/colagem.py` tem as peças e `motor/animacao.py` os movimentos; no vídeo, `quadros.py` monta os quadros parados para aprovação, `anima.py` anima, `trilha.py` faz o som. Rodar na pasta do vídeo com `PYTHONPATH=../../motor`; `olha.sh` monta a folha de conferência em paralelo.
+Modelo: `videos/04-praga-da-danca/` (o mais novo). `motor/colagem.py` tem as peças e `motor/animacao.py` os movimentos; no vídeo, `quadros.py` monta os quadros parados para aprovação, `anima.py` anima, `trilha.py` faz o som. Rodar na pasta do vídeo com `PYTHONPATH=../../motor`; `olha.sh` monta a folha de conferência em paralelo.
 
 | Função | Para quê |
 |---|---|
@@ -34,11 +34,14 @@ Modelo: `videos/03-mona-lisa/`. `motor/colagem.py` tem as peças e `motor/animac
 | `recorte`, `meiotom`, `sepia` (`colagem.py`) | borda branca de tesoura e impressão antiga |
 | `bate` (`animacao.py`) | papel que cai na mesa com sombra e pancada |
 | `poe`, `chao`, `letreiro`, `impacto` (`animacao.py`) | colar peça, mover a mesa, letra, tremida |
+| `W`, `risco`, `treme`, `carimbo`, `andar` (`animacao.py`) | câmera, lápis vermelho, tremida, carimbo, passo |
 | `pano`, `folha`, `perto` (`animacao.py`) | transições: câmera corre, folha rasgada cobre, mergulho |
 
 Ordem: voz, `quadros.py` para aprovar, `python3 anima.py marcas`, `python3 anima.py folha saida.jpg 1 2.5 4`, `python3 trilha.py`, `OMP_NUM_THREADS=1 python3 anima.py video v.mp4`.
 
 ## Regras aprendidas
+- Boneco articulado: `partes`, `boneca` e `danca` em `videos/04-praga-da-danca/anima.py` movem braços, pernas e tronco de uma figura de gravura na batida da música (`bt`). `LI` lista as cenas com hora e transição.
+- A música pode contar a história: freia e some quando a fala pede silêncio (`trecho` em `trilha.py`).
 - Fala com emoção: gravar só aquela frase, sem `prompt_wav_path`/`prompt_text`, com a direção entre parênteses no começo do texto. Aprovada no final da Revolução Francesa (tom de má notícia): `(Serious, somber, restrained male narrator delivering terrible news. Low pitch, calm, slow, falling intonation, no excitement)Não, majestade... É uma revolução.` Gravar várias sementes e transcrever cada uma. A resposta inteira sai de uma tomada só: juntar duas muda o tom no meio e tira a seriedade.
 - Letra do canal: DM Serif Display (`fontes/dmserif.ttf`), sem desgaste forte, sempre com inicial maiúscula; palavra de impacto em CAIXA ALTA. Nada de letra antiga irregular ou cursiva.
 - A imagem chega junto com a fala dela: nunca antes, e sem repetir em texto depois.

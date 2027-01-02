@@ -76,6 +76,24 @@ TX=lambda *a,**k:Cam(texto(*a,**k),False)
 def letreiro(F,c,x,y,t,t0,rot=0.,k=1.,d=.22):
     if t<t0: return F
     q=sai(t0,t0+d,t,3); return poe(F,c,x,y,k*(1+.55*(1-q)+.012*(t-t0)),rot,1,q,som=False)
+# ---------------------------------------------------------------- câmera, lápis, carimbo, passo
+def W(F,c,x,y,cam=(540,960,1.,0.),k=1.,rot=0.,**a):
+    """põe a camada pela câmera: (centro x, centro y, zoom, giro)"""
+    cx,cy,z,r=cam; q=math.radians(-r); dx,dy=(x-cx)*z,(y-cy)*z; return poe(F,c,540+dx*math.cos(q)-dy*math.sin(q),960+dx*math.sin(q)+dy*math.cos(q),k*z,rot+r,**a)
+def risco(F,P,q,cor=(.60,.10,.08),e=11,s=1):
+    """lápis vermelho: desenha o caminho P até a fração q"""
+    n=int(len(P)*cl(q))
+    if n<2: return F
+    m=np.zeros((A,L),'u1'); cv2.polylines(m,[np.int32(P[:n]*8)],False,255,e,cv2.LINE_AA,3); m=m.astype('f4')[...,None]/255*_ris[s%2]; return F*(1-m)+np.array(cor,'f4')*m
+_ris=[np.clip(.74+.4*ruido(A,L,6,s,2),0,1)[...,None] for s in(1,2)]
+def volta_(x,y,rx,ry,s=1): a=np.linspace(-.4,2*np.pi+.5,120); return np.stack([x+(rx+.09*rx*np.sin(3*a+s)+a*2)*np.cos(a),y+(ry+.07*ry*np.cos(2*a+s)+a*2)*np.sin(a)],1)
+def carimbo(s,px,cor=VERM):
+    i=texto(s,px,cor); a=i[...,3]>.2; ys,xs=np.where(a); i=i[ys.min():ys.max()+1,xs.min():xs.max()+1]; h,w=i.shape[:2]; P=46; o=np.zeros((h+2*P,w+2*P,4),'f4'); o[...,:3]=np.array(cor,'f4')/255; o[P:-P,P:-P,3]=i[...,3]
+    b=np.zeros(o.shape[:2],'u1'); cv2.rectangle(b,(10,10),(w+2*P-11,h+2*P-11),255,10,cv2.LINE_AA); o[...,3]=np.maximum(o[...,3],b/255.); o[...,3]*=np.clip(1.25-.9*np.clip(ruido(*o.shape[:2],9,4,3)-.45,0,1)*2,0,1)
+    k=np.zeros_like(o); k[...,:3]=np.array([.95,.91,.80]); k[4:-4,4:-4,3]=.93; a=o[...,3:]; return Cam(np.dstack([k[...,:3]*(1-a)+o[...,:3]*a,np.maximum(k[...,3],a[...,0])]).astype('f4'))
+def treme(F,t,t0,f=1.,d=.45):
+    i=impacto(t,t0,f,d); e=cl((t0+d-t)/(.6*d)); return mov(F,i[0]*e,i[1]*e,1+.025*ease(0,1,e),i[2]*e) if t0<=t<t0+d else F
+andar=lambda t,f=1.9:(-16*abs(math.sin(math.pi*f*t)),2.2*math.sin(math.pi*f*t))
 # ---------------------------------------------------------------- filme
 _g=np.random.default_rng(77).normal(0,.017,(A+300,L+300,1)).astype('f4'); _v=(1-((XX/L-.5)**2*1.1+(YY/A-.5)**2)*.55)[...,None]
 def roda(quadro,marcas):
