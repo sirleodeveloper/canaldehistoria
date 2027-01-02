@@ -60,7 +60,7 @@ passa(T7['pan']+.2,-9)
 g=T(1.35); x=bp(ns(1.35),1800,9000)*(.5+.5*np.abs(bp(ns(1.35),None,14)/.02).clip(0,1.6)); put(curva(np.stack([x/np.abs(x).max()]*2),[0,.15,.9,1.35],[0,1,.8,0]),T7['pol']-.35,-15); folha(T7['fal']+.1,-13); put(sub(2.,58,34),T7['pol'],-8)
 passa(T8['ini']+.15,-9,1.)
 # 8 Bastilha
-camada(530161,[T8['ini'],T8['ini']+.7,T8['porta'],T8['dentro'],T8['dentro']+.3],[0,.6,.8,1.3,0],-9,a=8,longe=.3); folha(T8['ini']+.55,-12); put(sub(3.,58,30),T8['na']-.05,-4); put(rec(F(547980),0,.8,ini=.2,fim=.3),T8['na']-.1,-14)
+camada(530161,[T8['ini'],T8['ini']+.7,T8['porta'],T8['dentro'],T8['dentro']+.3],[0,.6,.8,1.3,0],-9,a=8,longe=.3); folha(T8['ini']+.34,-11); put(sub(3.,58,30),T8['ini']+.30,-7); folha(T8['bas']-.10,-13)
 put(whoosh(1.35,90,3600,.88),T8['dentro']-1.2,-7)
 # 9 tiros, ponte, povo
 t0=T8['porta']; ce=T9['cai']

@@ -39,6 +39,9 @@ Modelo: `videos/02-revolucao-francesa/v3/`. `base.py` tem as peças, `quadros.py
 Ordem: voz, `quadros.py` para aprovar, `python3 anima.py marcas`, `python3 anima.py folha saida.jpg 1 2.5 4`, `python3 trilha.py`, `OMP_NUM_THREADS=1 python3 anima.py video v.mp4`.
 
 ## Regras aprendidas
+- Letra do canal: DM Serif Display (`fontes/dmserif.ttf`), sem desgaste forte, sempre com inicial maiúscula; palavra de impacto em CAIXA ALTA. Nada de letra antiga irregular ou cursiva.
+- A imagem chega junto com a fala dela: nunca antes, e sem repetir em texto depois.
+- Vírgula depois de "não" vira pausa estranha na voz: escrever sem ela no roteiro ("Não majestade, é...").
 - Aprovar os quadros parados antes de animar evita refazer o vídeo inteiro.
 - Tensão que termina com a frase: corta a trilha no fim da última sílaba (`Z` em `v3/trilha.py`).
 - Antes de gerar fumaça nova, olhar `fumaca/`. Mudar cor, tamanho, giro e espelho já dá outra cara.

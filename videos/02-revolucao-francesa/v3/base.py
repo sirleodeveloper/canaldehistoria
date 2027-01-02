@@ -3,7 +3,7 @@ import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from pathlib import Path
 D=Path(__file__).parent; L,A=1080,1920
-FELL=str(D.parents[2]/'motor/fontes/fell.ttf'); BELLE=str(D.parents[2]/'motor/fontes/belle.ttf')
+FELL=str(D.parents[2]/'motor/fontes/dmserif.ttf'); BELLE=str(D.parents[2]/'motor/fontes/belle.ttf')
 TINTA=(38,28,20); VERM=(158,28,24); CREME=(236,222,192)
 
 def ler(n):
@@ -95,7 +95,7 @@ def texto(s,px,cor=TINTA,fonte=FELL,esp=0,gasto=.35,seed=3):
     f=ImageFont.truetype(fonte,px); ls=s.split('\n'); d=ImageDraw.Draw(Image.new('L',(9,9))); bb=[d.textbbox((0,0),l,font=f) for l in ls]
     lh=int(px*(1.02+esp)); W=max(b[2]-b[0] for b in bb)+40; H=lh*len(ls)+int(px*.5); im=Image.new('L',(W,H)); d=ImageDraw.Draw(im)
     for k,(l,b) in enumerate(zip(ls,bb)): d.text(((W-(b[2]-b[0]))/2-b[0],k*lh+px*.08),l,font=f,fill=255)
-    a=np.asarray(im,'f4')/255; a=a*(1-gasto*np.clip((ruido(H,W,7,seed,2)-.52)*5,0,1)); return np.dstack([np.ones((H,W,3),'f4')*np.array(cor,'f4')/255,a])
+    a=np.asarray(im,'f4')/255; a=a*(1-min(gasto,.07)*np.clip((ruido(H,W,7,seed,2)-.52)*5,0,1)); return np.dstack([np.ones((H,W,3),'f4')*np.array(cor,'f4')/255,a])
 def tira(s,px,cor=TINTA,fundo=(.95,.91,.80),ang=-2,fonte=FELL,seed=5,mx=44,my=12,esp=0):
     t=texto(s,px,cor,fonte,esp); a=t[...,3]>.2; ys,xs=np.where(a); t=t[ys.min():ys.max()+1,xs.min():xs.max()+1]; h,w=t.shape[:2]; H,W=h+2*my+26,w+2*mx
     b=np.ones((H,W,3),'f4')*np.array(fundo,'f4')*(.93+.13*ruido(H,W,8,seed,3))[...,None]; yy,xx=np.mgrid[0:H,0:W].astype('f4')

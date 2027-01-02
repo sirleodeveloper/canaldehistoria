@@ -33,6 +33,7 @@
 - Met Museum, acesso aberto: mão com pena, detalhe de *Lavoisier e a esposa*, Jacques Louis David, 1788 (436106); pães, detalhe de *La Merienda*, Luis Meléndez, c. 1772 (437053); balança, c. 1845–55 (629597); polvorinho, c. 1700 (27940); Luís XVI, gravura anônima (371047). Moeda, medalhão e mosquete: os mesmos da versão 1.
 - Contorno da França: Natural Earth (domínio público), sem Saboia e Nice, que não eram francesas em 1789.
 
+- Letra dos títulos: DM Serif Display (licença OFL, `motor/fontes/dmserif-LICENSE`).
 - Sons da v3: só os já listados acima (Freesound, CC0) e sons gerados por `motor/som.py`. Música: *Inevitable*. Voz: `vozes/voz_canal.wav`.
 
 Encenação: a mão é a de Lavoisier; o decreto é criação nossa; o mapa é de 1806 e já mostra departamentos; balança e polvorinho são de outra data ou lugar; o rei ouviu a notícia no quarto, não na galeria. O "jornal" é um folheto de 1789.

@@ -79,7 +79,7 @@ def letreiro(F,c,x,y,t,t0,rot=0.,k=1.,d=.22):
 # ---------------------------------------------------------------- 1 mapa
 MX0,MX1,MY0,MY1=40,3420,230,3464; MK=.80
 def digitos():
-    i=texto('1789',330,VERM,gasto=.25); n,l,s,_=cv2.connectedComponentsWithStats((cv2.GaussianBlur(i[...,3],(0,0),3)>.08).astype('u1')); o=[]; w=i.shape[1]; xs=sorted((s[j,0],j) for j in range(1,n) if s[j,4]>2000); assert len(xs)==4,xs
+    i=texto('1789',300,VERM,gasto=.25); n,l,s,_=cv2.connectedComponentsWithStats((cv2.GaussianBlur(i[...,3],(0,0),3)>.08).astype('u1')); o=[]; w=i.shape[1]; xs=sorted((s[j,0],j) for j in range(1,n) if s[j,4]>2000); assert len(xs)==4,xs
     for _,j in xs: d=i.copy(); d[...,3]*=l==j; o.append(Cam(d,False))
     return o
 @guarda(None)
@@ -91,7 +91,7 @@ def g1():
     c=c[:,:]; n=len(c); c=np.stack([np.convolve(np.r_[c[-3:,i],c[:,i],c[:3,i]],np.ones(7)/7,'valid') for i in(0,1)],1); ok=c[:,1]<H0-14; i0=int(np.argmax(~ok)) if (~ok).any() else 0; c=np.roll(c,-i0,0); ok=np.roll(ok,-i0)
     pn=pincelada(500,430,4); hh,ww=pn.shape[:2]; yy,xx=np.mgrid[0:hh,0:ww].astype('f4'); b=np.clip((yy/hh-.11)/.11,0,6.99); fx=xx/ww; od=(np.floor(b)+np.where(np.floor(b)%2==0,fx,1-fx))/7
     d=cartao(papel(44,900,620,(.97,.90,.75)),14,8)
-    return dict(bg=fundo(11,.62,'ab',-1.2,420),mapa=Cam(cartao(o,46,2)),cont=c[ok],pinc=pn,ordem=od,paris=TX('Paris',150,CREME,gasto=.15),fr=T_('França',150,ang=0,mx=64),data=Cam(d),jul=TX('julho de',92,TINTA),ano=digitos())
+    return dict(bg=fundo(11,.62,'ab',-1.2,420),mapa=Cam(cartao(o,46,2)),cont=c[ok],pinc=pn,ordem=od,paris=TX('Paris',150,CREME,gasto=.15),fr=T_('França',150,ang=0,mx=64),data=Cam(d),jul=TX('JULHO DE',84,TINTA),ano=digitos())
 T1=dict(pa=p('a','paris'),mil=p('a','mil'),fim=p('a','um')-.50)
 def s1(t):
     g=g1(); e=ease(T1['pa']-.75,T1['pa']+.25,t); ab=sai(0,1.1,t); k=math.exp(lp(math.log(.296*(1.10-.10*ab)),math.log(.88),e))*(1+.018*max(0,t-T1['pa'])); rot=lp(1.2,-1.5,e)
@@ -123,7 +123,7 @@ def g2():
         for q in range(n): M.append((j,q,dx+r.normal(0,3),y-8-q*12,quente(moeda_deitada(88,j*13+q*5),1.15)))
     ordem=sorted(range(len(M)),key=lambda a:(M[a][1]*1.0+M[a][0]*.55+r.uniform(0,1.5))); rank={a:n/len(M) for n,a in enumerate(ordem)}
     pa=caixa(ler(REC+'pao.png')); pa=tam(pa,w=330); mo=quente(ler(V2+'moeda.png'),1.1)
-    return dict(bg=fundo(21,.5,'ac',-2),card=Cam(cartao(verm(1010,900,5,(.66,.17,.13)),6,31)),pe=parte(pend&(u<.5),E),pd=parte(pend&(u>.5),D_),tr=parte(tr,pv),ha=parte(hast,pv),H=H,W=W,M=[(m[2],m[3],Cam(m[4],False),rank[a]) for a,m in enumerate(M)],pao=Cam(quente(recorte(pa,7,4),1.12)),ph=pa.shape[0],mo=Cam(recorte(tam(mo,w=150),7,1)),um=T_('um pão',118,ang=0),dia=T_('um dia de trabalho',76,CREME,(.16,.12,.10),0))
+    return dict(bg=fundo(21,.5,'ac',-2),card=Cam(cartao(verm(1010,900,5,(.66,.17,.13)),6,31)),pe=parte(pend&(u<.5),E),pd=parte(pend&(u>.5),D_),tr=parte(tr,pv),ha=parte(hast,pv),H=H,W=W,M=[(m[2],m[3],Cam(m[4],False),rank[a]) for a,m in enumerate(M)],pao=Cam(quente(recorte(pa,7,4),1.12)),ph=pa.shape[0],mo=Cam(recorte(tam(mo,w=150),7,1)),um=T_('Um pão',112,ang=0),dia=T_('Um dia de trabalho',84,CREME,(.16,.12,.10),0))
 T2=dict(pao=p('a','pão'),custa=p('a','custa'),dia=p('a','dia'),trab=p('a','trabalho',fim=True))
 def s2(t):
     g=g2(); H,W=g['H'],g['W']; z=1+.030*(t-T1['fim']); F=chao(g['bg'],0,-20*(t-T1['fim']),1.02*(1+.012*(t-T1['fim']))); poe(F,g['card'],540,1010,z,2)
@@ -173,8 +173,8 @@ def com_manga(m):
 TIP=(505,1118)
 @guarda(None)
 def g4():
-    m=gira(mao(),180); m=gira(m,-8); m=tam(caixa(m),w=800); ys,xs=np.where(m[...,3]>.5); j=xs.argmin(); tip=(xs[j]+17,ys[j]+17); d=papel(61,1000,1500,(.96,.89,.74)); cola(d,texto('Versalhes, 11 de julho de 1789',66,fonte=BELLE,gasto=.1),500,170,None); cola(d,texto('Necker',250,gasto=.2),500,400,None)
-    de=rgba(np.zeros((1500,1000,3),'f4'),np.zeros((1500,1000),'f4')); x=texto('está demitido',130,VERM,BELLE,gasto=.1); return dict(bg=fundo(41,.5,'bf',-2),dec=Cam(cartao(d,14,6)),dem=x,ass=assinatura(),mao=Cam(com_manga(m),True,(tip[0],tip[1]+200)))
+    m=gira(mao(),180); m=gira(m,-8); m=tam(caixa(m),w=800); ys,xs=np.where(m[...,3]>.5); j=xs.argmin(); tip=(xs[j]+17,ys[j]+17); d=papel(61,1000,1500,(.96,.89,.74)); cola(d,texto('Versalhes, 11 de julho de 1789',54,gasto=.1),500,170,None); cola(d,texto('Necker',235,gasto=.2),500,400,None)
+    de=rgba(np.zeros((1500,1000,3),'f4'),np.zeros((1500,1000),'f4')); x=texto('Está demitido',122,VERM,gasto=.1); return dict(bg=fundo(41,.5,'bf',-2),dec=Cam(cartao(d,14,6)),dem=x,ass=assinatura(),mao=Cam(com_manga(m),True,(tip[0],tip[1]+200)))
 T4=dict(ini=T3['fim'],dem=p('b','demite'),a0=p('b','ministro')+.05,a1=p('b','confiava',fim=True)-.05); TC=T4['a1']+.32
 def varre(i,q,suave=.06): h,w=i.shape[:2]; o=i.copy(); o[...,3]*=np.clip((q*(1+suave)-np.arange(w,dtype='f4')/w)/suave,0,1)[None]; return o
 def s4(t):
@@ -194,7 +194,7 @@ def g5():
     for k in range(4):
         for i in range(n):
             q=np.array([P[k,i],P[k+1,i],P[k+1,(i+1)%n],P[k,(i+1)%n]]); c=q.mean(0); v=c-(cx,cy); v/=np.linalg.norm(v)+1e-6; S.append((q,c,v,k,(9+9*k)*r.uniform(.6,1.3),r.normal(0,1.5+.7*k),r.normal(0,.07),r.uniform(-1,1,3)))
-    b=verm(L,A,5,(.60,.10,.08))*(.86+.28*ruido(A,L,300,7))[...,None]; return dict(S=S,ver=np.clip(b,0,1),bg=fundo(52,.6,'ad',3),eo=TX('É o',170,CREME,gasto=.18),es=TX('estopim',290,(250,240,215),gasto=.22))
+    b=verm(L,A,5,(.60,.10,.08))*(.86+.28*ruido(A,L,300,7))[...,None]; return dict(S=S,ver=np.clip(b,0,1),bg=fundo(52,.6,'ad',3),eo=TX('É o',170,CREME,gasto=.18),es=TX('ESTOPIM',215,(250,240,215),gasto=.22))
 T5=dict(e=p('b','é'),es=p('b','estopim'),fim=p('c','no')-.35)
 def cacos(F,im,t):
     g=g5(); vai=T5['e']-.40
@@ -217,7 +217,7 @@ def s5(t):
 def g6():
     d=sepia(tam(ler('desmoulins.jpg'),w=850),1,1.08,(.10,.07,.05),(.97,.89,.74)); pg=[]
     for j,k in enumerate('abdf'): c=coluna(k,420)[:600]; f=papel(90+j,500,690,(.98,.90,.73)); f[40:40+c.shape[0],40:460]*=1-.8*c[...,None]; pg.append(Cam(cartao(f,6,j)))
-    return dict(ver=Cam(cartao(verm(900,1290,5),6,13)),doze=T_('12 de julho',118,CREME,(.16,.12,.10),0),foto=Cam(cartao(d,24,17)),nome=T_('Camille Desmoulins',96,ang=0),arm=T_('às armas!',120,CREME,(.60,.10,.08),0),pg=pg)
+    return dict(ver=Cam(cartao(verm(900,1290,5),6,13)),doze=T_('12 DE JULHO',100,CREME,(.16,.12,.10),0),foto=Cam(cartao(d,24,17)),nome=T_('Camille Desmoulins',96,ang=0),arm=T_('Às armas!',120,CREME,(.60,.10,.08),0),pg=pg)
 T6=dict(ini=T5['fim']+.30,cam=p('c','camille'),sobe=p('c','sobe'),ch=p('c','chama'),ar=p('c','armas'),fim=J['c']['e']+.30)
 def s6(t):
     g=g6(); G=g5()['bg']; u=max(0,t-T6['ini']); F=chao(G,-10*u,-8*u,1.03+.012*u); z=1+.022*u+.05*ease(T6['sobe']-.1,T6['ch'],t); a=T6['cam']-.35
@@ -238,7 +238,7 @@ def g7():
     lv=f.copy(); lv[...,3]*=(1-cao)*(1-ga)*(1-fr); o=(660,140); b=9
     def outro(s): return Cam(recorte(quente(tam(f,w=1900),.95),6,s))
     h=quente(caixa(ler(REC+'polvorinho.png')),1.05); h=gira(tam(h,w=900),-62); hr=recorte(h,12,4); ys,xs=np.where(hr[...,3]>.5); j=ys.argmax(); cd=papel(23,980,820,(.86,.76,.54)); pv=polvora(620,300,6000)
-    return dict(bg=fundo(71,.62,'ce',-2),corpo=Cam(recorte(lv,b,4),True,(o[0]+b+6,o[1]+b+6)),o=o,cao=pc(cao,(660,178),b),gat=pc(ga,(637,220),3),fri=pc(fr,(738,136),b),out=[outro(4),outro(7)],mil=T_('30 mil fuzis',118,ang=0),dia=T_('14 de julho',118,CREME,(.16,.12,.10),0),clq=T_('clique...',150,ang=0,mx=60),horn=Cam(hr,True,(float(xs[j]),float(ys[j]))),hp=(430-hr.shape[1]/2+xs[j],770-hr.shape[0]/2+ys[j]),card=Cam(cartao(cd,8,23)),po=pv,falta=T_('falta a pólvora',124,CREME,(.16,.12,.10),0))
+    return dict(bg=fundo(71,.62,'ce',-2),corpo=Cam(recorte(lv,b,4),True,(o[0]+b+6,o[1]+b+6)),o=o,cao=pc(cao,(660,178),b),gat=pc(ga,(637,220),3),fri=pc(fr,(738,136),b),out=[outro(4),outro(7)],mil=T_('30 mil fuzis',112,ang=0),dia=T_('14 DE JULHO',100,CREME,(.16,.12,.10),0),clq=T_('Clique...',140,ang=0,mx=60),horn=Cam(hr,True,(float(xs[j]),float(ys[j]))),hp=(430-hr.shape[1]/2+xs[j],770-hr.shape[0]/2+ys[j]),card=Cam(cartao(cd,8,23)),po=pv,falta=T_('Falta a pólvora',110,CREME,(.16,.12,.10),0))
 T7=dict(ini=T6['fim'],cat=p('d','catorze'),mul=p('d','multidão'),tr=p('d','trinta'),ff=p('d','fuzis',fim=True),mas=p('d','mas'),fal=p('d','falta'),pol=p('d','pólvora')); T7['ato']=T7['ff']+.10; T7['tiro']=T7['mas']-.92; T7['pan']=T7['mas']-.16
 def s7(t):
     g=g7(); u=t-T7['ini']; e=ease(T7['ato'],T7['ato']+.72,t); F=chao(g['bg'],-20*e,-10*u*.5,1.03+.01*u+.16*e,-3*e); t0=T7['mul']-.05
@@ -274,8 +274,8 @@ def s7c(t):
 @guarda(None)
 def g8():
     b=ler('bastilha.jpg'); ox,oy=1400,800; i=b[oy:3500,ox:4400]; i=np.clip((i-.03)*1.10,0,1); ms=[i]; [ms.append(cv2.resize(ms[-1],None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)) for _ in range(2)]
-    n=(ruido(A+400,L+400,34,5,4)-.5)*26; L8=[TX(s,96,gasto=.12) for s in('Falta a','pólvora.','E ela está','na Bastilha.')]
-    return dict(bg=fundo(81,.55,'ae',1.5),bl=fundo(81,.13,'ae',1.5),ms=ms,o=(ox,oy),n=n,nome=T_('Bastilha',170,ang=0,mx=64),L=L8)
+    n=(ruido(A+400,L+400,34,5,4)-.5)*26
+    return dict(bg=fundo(81,.55,'ae',1.5),ms=ms,o=(ox,oy),n=n,nome=T_('Bastilha',170,ang=0,mx=64))
 def janela(F,g,C,k,r,alt=1.):
     """a pintura vista por uma janela de papel: C ponto da pintura no centro (x0,y0,x1,y1 na tela), k escala"""
     x0,y0,x1,y1=r; n=0
@@ -283,22 +283,16 @@ def janela(F,g,C,k,r,alt=1.):
     e=.5**n; cx,cy=(x0+x1)/2,(y0+y1)/2; M=np.float32([[k/e,0,cx-k*(C[0]-g['o'][0])],[0,k/e,cy-k*(C[1]-g['o'][1])]]); i=cv2.warpAffine(g['ms'][n],M,(L,A),flags=1 if k<3 else cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
     sx,sy=int(cl(200+(x0*.0),0,400)),200; N=g['n'][sy:sy+A,sx:sx+L]; d=np.minimum(np.minimum(XX-x0,x1-XX),np.minimum(YY-y0,y1-YY)); a=np.clip(d+26+N*.8-12,0,1)[...,None]; b=np.clip(d,0,1)[...,None]
     s=cv2.resize(a[...,0],(L//4,A//4),interpolation=3); s=cv2.GaussianBlur(cv2.warpAffine(s,np.float32([[1,0,3*alt],[0,1,5*alt]]),(L//4,A//4)),(0,0),5*alt**.5); F*=1-.52*cv2.resize(s,(L,A))[...,None]; F*=1-a; F+=a*(1-b)*np.array([.95,.92,.84],'f4'); F+=a*b*i; return F
-T8=dict(ini=p('d','e')-1.02,e=p('d','ela'),na=p('d','na',1),bas=p('d','bastilha'),porta=J['e']['s']-.62,dentro=J['e']['s']+.42)
+T8=dict(ini=p('d','e')-.34,na=p('d','na',1),bas=p('d','bastilha'),porta=J['e']['s']-.62,dentro=J['e']['s']+.42)
 VAO=np.array([(3082,2446),(3082,2300),(3087,2278),(3098,2264),(3113,2262),(3126,2274),(3133,2300),(3136,2450)],'f4'); CV=VAO[0]*.5+VAO[7]*.5; CV=np.array([3109.,2362.])
 def s8(t,G=None):
     """G = cena de dentro, que aparece pelo vão da porta"""
-    g=g8(); u=max(0,t-T8['ini']); m=ease(T8['na']-.12,T8['na']+.62,t); q=entra(T8['porta'],T8['dentro'],t,2.2); F=chao(g['bg'],-60*m,-8*u,1.05+.012*u,-1.5*m)
-    if m>0: F=F*(1-m)+chao(g['bl'],-60*m,-8*u,1.05+.012*u,-1.5*m)*m
-    k=math.exp(lp(lp(math.log(.3922*(1+.02*u)),math.log(.973),m),math.log(20.),q)); R=np.array([40.,447.,1040.,1353.])*(1-m)+np.array([505.,220.,1062.,1640.])*m; C=np.array([2885.,2145.])*(1-m)+np.array([3100.,2230.])*m
-    en=sai(T8['ini'],T8['ini']+.36,t); R=R+np.array([0,1,0,1])*(1-en)*-1700
-    dq=ss(0,.55,q); alvo=(R[:2]+R[2:])/2+(CV-C)*k/1. if 0 else None; c0=(R[:2]+R[2:])/2; pv=c0+(CV-C)*.973*(1 if m>=1 else 1); cen=np.array([540.,960.]); pos=pv*(1-dq)+cen*dq; C=C if q<=0 else CV; R=R if q<=0 else np.r_[pos,pos]+np.array([-1,-1,1,1])*0+np.r_[(R[:2]-pv),(R[2:]-pv)]*(k/.973)
-    if q>0: cx,cy=(R[:2]+R[2:])/2; C=CV+(np.array([cx,cy])-pos)/k
-    F=janela(F,g,C,k,R,1+2*(1-en))
-    bate(F,g['nome'],540,1500,t,T8['ini']+.30,T8['na']-.12,rot=-3,sd=5)
-    if m>.3 and q<1:
-        v=1-ss(0,.07,q); ts=(T8['na']+.20,T8['na']+.28,T8['na']+.38,T8['na']+.50)
-        for j,(c,s) in enumerate(zip(g['L'],ts)):
-            o=sai(s,s+.25,t); poe(F,c,262-60*(1-o)-500*q,742+j*112,1,0,1,o*v)
+    g=g8(); u=max(0,t-T8['ini']); q=entra(T8['porta'],T8['dentro'],t,2.2); F=chao(g['bg'],0,-8*u,1.05+.012*u)
+    k0=.3922*(1+.022*min(u,T8['porta']-T8['ini'])); k=math.exp(lp(math.log(k0),math.log(20.),q)); R=np.array([40.,447.,1040.,1353.]); C=np.array([2885.,2145.]); R=R+np.array([0,1,0,1])*(1-sai(T8['ini'],T8['ini']+.36,t))*-1700
+    c0=(R[:2]+R[2:])/2; pv=c0+(CV-C)*k0; dq=ss(0,.55,q); pos=pv*(1-dq)+np.array([540.,960.])*dq          # a porta vem para o meio da tela
+    if q>0: R=np.r_[pos+(R[:2]-pv)*(k/k0),pos+(R[2:]-pv)*(k/k0)]; C=CV+((R[:2]+R[2:])/2-pos)/k
+    F=janela(F,g,C,k,R,1+2*(1-sai(T8['ini'],T8['ini']+.36,t)))
+    bate(F,g['nome'],540,1510,t,T8['bas']-.10,T8['porta']-.02,rot=-3,sd=5)
     if q>0 and G is not None:                                   # atravessa o vão
         P=(VAO-CV)*k+pos; a=np.zeros((A,L),'u1'); cv2.fillPoly(a,[np.int32(np.clip(P,-9000,9000)*8)],255,cv2.LINE_AA,3); a=cv2.GaussianBlur(a.astype('f4')/255,(0,0),max(.6,min(6,k*.4)))[...,None]*ss(1.5,7,k); F=F*(1-a)+G*a
     return F
@@ -311,7 +305,7 @@ def g9():
     tb=np.ones((430,330,3),'f4')*np.array([.30,.21,.13],'f4')*(.75+.5*ruido(430,330,8,3,4))[...,None]; tb*=(.55+.45*np.clip(np.abs((np.arange(330)%47)-23.5)/3,0,1))[None,::-1,None]; tb[60:78]=tb[350:368]=np.array([.08,.07,.06])
     v=verm(1000,560,5,(.60,.10,.08)); gl=ler('galeria.jpg'); H,W=gl.shape[:2]; gl=area(gl,60,H-170,W*.5-640,W*.5+740); gl=tam(gl,h=2150); gl=cv2.GaussianBlur(gl,(0,0),1.3); gl=meiotom((sepia(gl,.45,1.0)*.86).astype('f4'),6,.18)
     r=ler(REC+'rei_busto.png'); a=np.clip((r[...,3]-.5)*2.2,0,1); mm=(a>.5).astype('u1'); _,l,s,_=cv2.connectedComponentsWithStats(mm); r[...,3]=a*(l==1+s[1:,4].argmax()); r=tam(caixa(r),w=1260); r=np.clip(r*np.array([1.12,1.10,1.06,1],'f4'),0,1); q=np.ones(r.shape[:2],'u1'); ox,oy=560-r.shape[1]/2,A-r.shape[0]+290; cv2.fillPoly(q,[np.int32([(-400-ox,1560-oy),(60-ox,1640-oy),(122-ox,1702-oy),(20-ox,1990-oy),(-400-ox,1990-oy)])],0); r[...,3]*=q; rc=recorte(r,15,4)
-    return dict(bg=fundo(91,.6,'bf',-2),c=c,gen=gen.astype('f4'),n=(n(3,170),n(5,170)),K=K,o=(x0,y0),yy=yy,xx=xx,tab=tb,top=top,gal=Cam(gl,False),rei=Cam(rc),ry=A-r.shape[0]/2+290,per=T_('É uma revolta?',126,ang=0),nao=T_('Não, majestade.',104,CREME,(.16,.12,.10),0),bf=fundo(93,.62,'ad',2),vc=Cam(cartao(v,12,9)),eu=TX('É uma',150,CREME,gasto=.15),rv=TX('revolução',236,(250,240,215),gasto=.2))
+    return dict(bg=fundo(91,.6,'bf',-2),c=c,gen=gen.astype('f4'),n=(n(3,170),n(5,170)),K=K,o=(x0,y0),yy=yy,xx=xx,tab=tb,top=top,gal=Cam(gl,False),rei=Cam(rc),ry=A-r.shape[0]/2+290,per=T_('É uma revolta?',112,ang=0),nao=T_('Não, majestade.',98,CREME,(.16,.12,.10),0),bf=fundo(93,.62,'ad',2),vc=Cam(cartao(v,12,9)),eu=TX('É uma',150,CREME,gasto=.15),rv=TX('REVOLUÇÃO',156,(250,240,215),gasto=.2))
 T9=dict(ini=T8['porta'],tir=p('e','tiros'),pon=p('e','ponte'),cai=p('e','cai'),povo=p('e','povo'),ent=p('e','entra'),fim=J['f']['s']-.42,pal=J['f']['s']+.30,rei=p('f','rei'),rev=p('f','é'),nao=p('f','não'),maj=p('f','majestade'),e2=p('f','é',1),rvl=p('f','revolução'),fimf=J['f']['e'])
 VT=[T9['tir']+2.25,T9['tir']-.05,T9['tir']+.42,T9['tir']+.85,T9['tir']+1.25,T9['tir']+1.75]
 ARCO=np.array([(1306,800),(1306,712),(1312,690),(1325,670),(1345,656),(1365,652),(1388,660),(1404,675),(1413,695),(1416,800)],'f4')
