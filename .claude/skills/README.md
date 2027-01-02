@@ -11,6 +11,9 @@
 | `caveman` | github.com/JuliusBrussee/caveman | Apache-2.0 |
 | `grill-me`, `grilling` | github.com/mattpocock/skills | MIT |
 | `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `reverse-any-video`, `style-sampling` | github.com/heygen-com/hyperframes | Apache-2.0 |
+| `vox` | github.com/melvynx/video-agent-skills | MIT |
+| `map-animation` | github.com/iart-ai/map-animation-skills | MIT |
+| `find-skills` | github.com/vercel-labs/skills | MIT |
 
 Alterações locais: descrição do `claude-drawing-skill` encurtada (era de 31 mil caracteres);
 `openverse-audio` ajustado para funcionar atrás de proxy; galerias de demonstração removidas.
