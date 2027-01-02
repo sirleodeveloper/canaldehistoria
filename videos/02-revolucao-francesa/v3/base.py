@@ -41,7 +41,7 @@ def coluna(k,w):
     l=np.where((t>.35).sum(1)>t.shape[1]*.05)[0]; c=np.where((t>.35).sum(0)>t.shape[0]*.05)[0]; t=t[l[0]:l[-1],c[0]:c[-1]]
     return cv2.resize(t,(w,round(t.shape[0]*w/t.shape[1])),interpolation=cv2.INTER_AREA)
 def jornal(s=1,forca=.55,cols='ab',ang=0,tom=(1.0,.885,.69),desce=0):
-    p=papel(s,tom=tom); W,H=1400,2300; t=np.zeros((H,W),'f4'); n=len(cols); g=46; cw=(W-60-(n-1)*g)//n
+    p=papel(s,L,A,tom); W,H=L+320,A+380; t=np.zeros((H,W),'f4'); n=len(cols); g=46; cw=(W-60-(n-1)*g)//n
     for i,k in enumerate(cols):
         c=coluna(k,cw); y=-desce-i*90; x=30+i*(cw+g)
         while y<H:

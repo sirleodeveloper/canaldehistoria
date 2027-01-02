@@ -25,7 +25,22 @@ A voz do canal é `vozes/voz_canal.wav`, já usada por padrão em `gravar.py`.
 
 Ordem: voz, tempos (`v2/tempos.py`), prévia 3D em baixa com `C3=v2/r3d_pre/`, folhas de conferência, 3D final, vídeo.
 
+## Colagem de papel em 2D (modelo mais rápido, sem Blender)
+Modelo: `videos/02-revolucao-francesa/v3/`. `base.py` tem as peças, `quadros.py` monta os quadros parados para aprovação, `anima.py` anima, `trilha.py` faz o som.
+
+| Função | Para quê |
+|---|---|
+| `papel`, `jornal`, `cartao`, `tira` (`base.py`) | fundo de jornal gasto, cartão e tira com texto |
+| `recorte`, `meiotom`, `sepia` (`base.py`) | borda branca de tesoura e impressão antiga |
+| `bate` (`anima.py`) | papel que cai na mesa com sombra e pancada |
+| `poe`, `chao`, `letreiro`, `impacto` (`anima.py`) | colar peça, mover a mesa, letra, tremida |
+| `pano`, `folha`, `perto` (`anima.py`) | transições: câmera corre, folha rasgada cobre, mergulho |
+
+Ordem: voz, `quadros.py` para aprovar, `python3 anima.py marcas`, `python3 anima.py folha saida.jpg 1 2.5 4`, `python3 trilha.py`, `OMP_NUM_THREADS=1 python3 anima.py video v.mp4`.
+
 ## Regras aprendidas
+- Aprovar os quadros parados antes de animar evita refazer o vídeo inteiro.
+- Tensão que termina com a frase: corta a trilha no fim da última sílaba (`Z` em `v3/trilha.py`).
 - Antes de gerar fumaça nova, olhar `fumaca/`. Mudar cor, tamanho, giro e espelho já dá outra cara.
 - Fumaça e Blender juntos: cada processo de fumaça com uma linha só (`NT=1`, o padrão). Com quatro, fica dez vezes mais lento.
 - Simulação em malha pequena vira bola lisa. Para nuvem e explosão, usar `baforada.py`.
