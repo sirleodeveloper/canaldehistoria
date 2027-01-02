@@ -167,7 +167,7 @@ class Fum:
         if laco: a=a*ss(.80,.62,np.arange(a.shape[0],dtype='f4')/a.shape[0])[:,None,None]
         if espelho: a=a[:,::-1]
         h,w=a.shape[:2]; e=larg/w; t=math.radians(rot); R=np.array([[math.cos(t),-math.sin(t)],[math.sin(t),math.cos(t)]])*e; M=np.c_[R,np.array([x,y])-R@[w*ax,h*ay]]; a=cv2.GaussianBlur(a,(0,0),.7) if e>4 else a; a=cv2.warpAffine(a,M,(W,H),flags=cv2.INTER_CUBIC if e>2 else 1).clip(0)
-        al=(1-(1-a[...,3:].clip(0,.999))**den); al=al if tras is None else al*(1-tras[...,None]); g=al/(a[...,3:]+1e-3); F*=1-al; F+=g*(a[...,:1]*np.array(luz,'f4')+a[...,1:2]*np.array(amb,'f4')); k=a[...,2]*fogo*min(1,den); k=k if tras is None else k*(1-tras); F+=np.stack([(k*.20)**2.0,(k*.56)**1.45,(k*1.05)**.95],-1)
+        al=(1-(1-a[...,3:].clip(0,.999))**max(1,den))*min(1,den); al=al if tras is None else al*(1-tras[...,None]); g=al/(a[...,3:]+1e-3); F*=1-al; F+=g*(a[...,:1]*np.array(luz,'f4')+a[...,1:2]*np.array(amb,'f4')); k=a[...,2]*fogo*min(1,den); k=k if tras is None else k*(1-tras); F+=np.stack([(k*.20)**2.0,(k*.56)**1.45,(k*1.05)**.95],-1)
 def reluz(F,D,x,y,cor,amt,alc=900,alt=.35):
     """luz que nasce em x,y e bate no relevo da pintura (D = profundidade na tela, 1 = perto)"""
     d=cv2.GaussianBlur(D[::4,::4],(0,0),2.2)*420; gy,gx=np.gradient(d); lx,ly=(x-XX[::4,::4])/alc,(y-YY[::4,::4])/alc; n=1/np.sqrt(gx*gx+gy*gy+1); r=np.sqrt(lx*lx+ly*ly+alt*alt); q=((-gx*lx-gy*ly+alt)*n/r).clip(0)/(1+2.2*(lx*lx+ly*ly)); F*=1+up(q.astype('f4'))[...,None]*np.array(cor,'f4')*amt
