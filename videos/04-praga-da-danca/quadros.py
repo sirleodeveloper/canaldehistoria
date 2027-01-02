@@ -82,6 +82,8 @@ def q7a():
     t=jornal(71,.55,'ab',-2); c=est('cavaleiros.jpg',.06,.93,.06,.94,1010); cola(t,gira(cartao(c,24,7),1.2),540,830,B); cola(t,tira('FOME',160,CREME,PRETO,-3,mx=56),330,1520); cola(t,tira('MEDO',160,CREME,VM,2,mx=56),740,1740); salva(t,'07a-fome-e-medo')
 def q7b():
     t=jornal(72,.6,'ba',1.5); cola(t,guache(960,1420,VERDE,5),540,900); cola(t,gira(ela(1420,95,-105,8,-50),-5),540,880,B); cola(t,tira('Cidade em transe',118,ang=-3,mx=50),540,1640); salva(t,'07b-em-transe')
+def q7c():
+    t=jornal(72,.6,'ba',1.5); cola(t,guache(960,1420,OCRE,5),540,900); cola(t,gira(ela(1420,25,-140,-20,-55),5),540,880,B); cola(t,tira('Por quê?',190,CREME,PRETO,-3,mx=64),540,1620); salva(t,'07c-por-que')
 F={k[1:]:v for k,v in list(globals().items()) if k[0]=='q' and k[1:2].isdigit()}
 if __name__=='__main__':
     cv2.setNumThreads(1)
