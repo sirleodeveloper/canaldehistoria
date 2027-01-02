@@ -250,7 +250,7 @@ def s7(t):
     if t>t0:
         ap=18*ss(tt-.16,tt-.02,t)-18*ss(tt+.25,tt+.45,t); arm=-15*ss(tt-.55,tt-.30,t); bt=(37+15*0)*entra(tt-.045,tt+.02,t,2); dc=arm*(1-entra(tt-.045,tt+.02,t,2))*-1*-1-bt
         poe(F,g['gat'],*loc(637,220),k,r+ap,som=False); poe(F,g['corpo'],*P,k,r,alt=al); poe(F,g['fri'],*loc(738,136),k,r-24*entra(tt,tt+.05,t,2)); poe(F,g['cao'],*loc(660,178),k,r+dc*1.0)
-    bate(F,g['dia'],540,300,t,T7['cat']-.12,T7['ato']-.08,rot=-2,sd=3); bate(F,g['mil'],600,1600,t,T7['tr']-.04,T7['ato'],rot=-3,sd=2)
+    bate(F,g['dia'],540,300,t,T7['cat']-.72,T7['ato']-.08,rot=-2,sd=3); bate(F,g['mil'],600,1600,t,T7['tr']-.04,T7['ato'],rot=-3,sd=2)
     v=t-tt
     if 0<v<.5:                                                 # só faísca
         o=loc(708,84); z=np.zeros((A,L),'u1'); w=np.zeros((A,L),'u1'); rn=np.random.default_rng(4)

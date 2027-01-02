@@ -51,7 +51,7 @@ multidao([T6['ini'],T6['cam'],T6['ch'],T6['ar']-.1,T6['ar']+.25,T6['fim'],30.6,3
 put(rec(F(486199),25.6,2.6,ini=.12,fim=1.2,hp=160),T6['ar']+.05,-9,'amb'); put(rec(F(563011),12.2,2.2,ini=.2,fim=1.,hp=180,lp=6500),T6['ar']+.25,-15,'amb'); folha(T6['ar']-.1,-9); put(sub(2.4,70,30),T6['ar']-.05,-4)
 passa(T7['ini']+.15,-9)
 # 7 fuzil, gatilho, falha
-fz=al(rec(F(656397),4.6,.7)); folha(T7['cat']-.12,-12)
+fz=al(rec(F(656397),4.6,.7)); folha(T7['cat']-.72,-12)
 for t,q,v in((T7['mul']+.28,0,.85),(T7['tr']+.22,.4,1.),(T7['tr']+.48,-.4,1.1)): put(rev(al(rec(F(656397),4.6,.7,vel=v)),.2),t,-9,pan=q); put(al(rec(F(336888),1.0,.5,fim=.3,lp=1800)),t,-10,pan=q); put(sub(1.1,80,42),t,-10)
 folha(T7['tr']-.04,-13); put(whoosh(.9,110,2600,.8),T7['ato']-.05,-8); q=T7['tiro']
 camada(621849,[T7['ato'],q-.12,q-.07],[.3,1.1,0],-12,a=26); put(rev(al(rec(F(656397),8.6,.5,fim=.2)),.15),q-.5,-5)
