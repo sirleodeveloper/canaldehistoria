@@ -1,6 +1,6 @@
 # montar_voz.py roteiro.json pasta_tomadas pausas.json  -> voz/narracao.wav, timing.json  (Python do VoxCPM)
 # mede cada tomada (qualidade, semelhança com a voz do canal, fidelidade do texto), fica com a melhor e junta.
-# pausas.json: {"bloco": segundos antes dele, "fim": s, "troca": {"palavra ouvida":"palavra certa"}, "fixa": {"bloco": semente}, "dentro": {"bloco":[["palavra", segundos a mais (ou a menos, se negativo) no silêncio antes dela]]}}
+# pausas.json: {"bloco": segundos antes dele, "fim": s, "troca": {"palavra ouvida":"palavra certa"}, "fixa": {"bloco": semente}, "dentro": {"bloco":[["palavra", segundos a mais (ou a menos, se negativo) no silêncio antes dela, qual ocorrência (0, 1...)]]}}
 import sys,json,glob,os,re,subprocess,difflib,numpy as np,librosa,soundfile as sf
 from pathlib import Path
 from scipy.signal import butter,sosfiltfilt,sosfilt
@@ -34,8 +34,8 @@ for k,txt in R.items():
         if n.rsplit('_',1)[0]!=k: continue
         ou=' '.join(num.get(nr(w[0]),nr(w[0])) for w in m['w']); fi=difflib.SequenceMatcher(None,alvo.split(),ou.split()).ratio(); c.append((m['p808']+m['sig']*.6+2*m['igual']+2.5*fi,n,fi,ou)); print(k,n,'nota %.2f texto %.2f p808 %.2f igual %.2f |'%(c[-1][0],fi,m['p808'],m['igual']),ou)
     n=f"{k}_{G['fixa'][k]}" if k in G.get('fixa',{}) else max(c)[1]; print('  ->',n); y,_=sf.read(f'{P}/{n}.wav'); y=harm(y.astype('f8')); w=[[num.get(nr(a),nr(a)),b,e] for a,b,e in M[n]['w']]; e=librosa.feature.rms(y=y,frame_length=960,hop_length=240)[0]; lim=e.max()*.02; z=np.nonzero(e>lim)[0]; a=max(0,z[0]/200-.03); b=min(len(y)/SR,z[-1]/200+.08)
-    for pal,ex in G.get('dentro',{}).get(k,[]):                # abre uma pausa no silêncio antes da palavra
-        i=next(i for i,x in enumerate(w) if x[0].startswith(pal)); m0=int((w[i-1][1]+w[i-1][2])/2*200); m1=int((w[i][1]+w[i][2])/2*200); baixo=np.r_[0,(e[m0:m1]<lim*1.6).astype(int),0]; d0=np.nonzero(np.diff(baixo))[0].reshape(-1,2); sil=max(d0,key=lambda u:u[1]-u[0]) if len(d0) else (0,0)
+    for pal,ex,*nn in G.get('dentro',{}).get(k,[]):                # abre uma pausa no silêncio antes da palavra
+        i=[i for i,x in enumerate(w) if x[0]==pal or (len(pal)>2 and x[0].startswith(pal))][nn[0] if nn else 0]; m0=int((w[i-1][1]+w[i-1][2])/2*200); m1=int((w[i][1]+w[i][2])/2*200); baixo=np.r_[0,(e[m0:m1]<lim*1.6).astype(int),0]; d0=np.nonzero(np.diff(baixo))[0].reshape(-1,2); sil=max(d0,key=lambda u:u[1]-u[0]) if len(d0) else (0,0)
         j=m0+(int(sum(sil))//2 if sil[1]>sil[0] else int(np.argmin(np.convolve(e[m0:m1],np.ones(8)/8,'same')))); print('   silêncio antes de',pal,'%.2f s'%((sil[1]-sil[0])/200)); ex=max(ex,-max(0,(sil[1]-sil[0])/200-.16)); p=j*240; q=480; v=int(max(0,-ex)*SR/2); L=y[:p-v].copy(); L[-q:]*=np.linspace(1,0,q); D=y[p+v:].copy(); D[:q]*=np.linspace(0,1,q); y=np.concatenate([L,np.zeros(int(max(0,ex)*SR)),D]); e=np.concatenate([e[:j-v//240],np.zeros(int(max(0,ex)*200)),e[j+v//240:]]); b+=ex
         for x in w[i:]: x[1]=max(x[1],(p+v)/SR)+ex; x[2]+=ex
         w[i-1][2]=min(w[i-1][2],(p-v)/SR)
