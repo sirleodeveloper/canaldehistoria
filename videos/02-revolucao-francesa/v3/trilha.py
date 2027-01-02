@@ -60,13 +60,13 @@ passa(T7['pan']+.2,-9)
 g=T(1.35); x=bp(ns(1.35),1800,9000)*(.5+.5*np.abs(bp(ns(1.35),None,14)/.02).clip(0,1.6)); put(curva(np.stack([x/np.abs(x).max()]*2),[0,.15,.9,1.35],[0,1,.8,0]),T7['pol']-.35,-15); folha(T7['fal']+.1,-13); put(sub(2.,58,34),T7['pol'],-8)
 passa(T8['ini']+.15,-9,1.)
 # 8 Bastilha
-camada(530161,[T8['ini'],T8['ini']+.7,T8['porta'],T8['dentro'],T8['dentro']+.3],[0,.6,.8,1.3,0],-9,a=8,longe=.3); folha(T8['ini']+.34,-11); put(sub(3.,58,30),T8['ini']+.30,-7); folha(T8['bas']-.10,-13)
+camada(530161,[T8['ini'],T8['ini']+.7,T8['porta'],T8['dentro'],T8['dentro']+.3],[0,.6,.8,1.3,0],-9,a=8,longe=.3); folha(T8['ini']+.34,-11); put(sub(3.,58,30),T8['ini']+.30,-12); folha(T8['bas']-.10,-17)
 put(whoosh(1.35,90,3600,.88),T8['dentro']-1.2,-7)
 # 9 tiros, ponte, povo
 t0=T8['porta']; ce=T9['cai']
 multidao([t0,T9['tir']-.2,T9['tir']+.5,ce-.1,ce+.4,ce+.9,T9['fim']-.25,T9['fim']+.15],[0,.25,.9,.55,.6,1.0,1.3,0],-9.5,.2,2); camada(675623,[t0+.4,T9['tir'],T9['pon']-.2,T9['pon']+.2],[0,1,.8,0],-12,longe=.15); camada(852980,[t0+.4,T9['tir'],T9['pon']-.2,T9['pon']+.2],[0,.9,.7,0],-12,longe=.1)
 for j,t in enumerate(sorted(M['VT'])): expl(t,(-9,-9,-8,-9,-8,-10)[j],(.4,-.5,.5,-.3,.1,.45)[j],j)
-canhao(T9['tir']-.05,-9)
+canhao(T9['tir']+.35,-9)
 camada(784229,[T9['pon']-.35,T9['pon'],ce+.3,ce+.38],[0,.8,1.6,0],-11,a=6,bus='sfx'); G=ce+.40
 put(rev(al(rec(F(336888),1.0,1.1,fim=.7,vel=.78,lp=750)),.35),G,-4); put(sub(2.4,88,24),G,-4); put(al(rec(F(132929),0,1.6,fim=1.1)),G+.01,-7); put(rec(F(486199),25.9,1.9,ini=.1,fim=.9,hp=160),T9['povo']+.25,-14,'amb')
 put(whoosh(1.2,100,2800,.9),T9['fim']-1.05,-8)

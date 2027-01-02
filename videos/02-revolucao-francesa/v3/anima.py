@@ -168,12 +168,12 @@ def s3(t,F0=None):
 # ---------------------------------------------------------------- 4 demissão
 def com_manga(m):
     """manga de papel marrom e dourado, para a mão não acabar no punho"""
-    h,w=m.shape[:2]; rc=recorte(m,11,5); H,W=rc.shape[0]+200,rc.shape[1]+700; c=np.array([.30,.17,.09],'f4')*(.75+.5*ruido(H,W,9,9,4))[...,None]; a=np.zeros((H,W),'u1'); P=lambda l:np.int32([(x*w,200+y*h) for x,y in l]); cv2.fillPoly(a,[P([(.93,.03),(.86,.50),(1.02,.66),(3,.98),(3,-.40)])],255,cv2.LINE_AA); g=np.zeros((H,W),'u1'); cv2.fillPoly(g,[P([(1.02,-.05),(1.0,.70),(1.06,.72),(1.08,-.07)])],255,cv2.LINE_AA); g=(g>0)[...,None]*.9; c=c*(1-g)+np.array([.80,.60,.22],'f4')*(.7+.5*ruido(H,W,6,3,2))[...,None]*g
+    h,w=m.shape[:2]; rc=recorte(m,11,5); H,W=rc.shape[0]+1000,rc.shape[1]+700; c=np.array([.30,.17,.09],'f4')*(.75+.5*ruido(H,W,9,9,4))[...,None]; a=np.zeros((H,W),'u1'); P=lambda l:np.int32([(x*w,200+y*h) for x,y in l]); cv2.fillPoly(a,[P([(.58,.36),(.60,.70),(.62,1.01),(2.9,2.55),(2.9,.62)])],255,cv2.LINE_AA); g=np.zeros((H,W),'u1'); cv2.fillPoly(g,[P([(.735,.30),(.765,1.20),(.825,1.24),(.795,.30)])],255,cv2.LINE_AA); g=(g>0)[...,None]*.9; g=g*(a>0)[...,None]; c=c*(1-g)+np.array([.80,.60,.22],'f4')*(.7+.5*ruido(H,W,6,3,2))[...,None]*g
     F=recorte(np.dstack([np.clip(c,0,1).astype('f4'),a.astype('f4')/255]),11,3)[17:17+H,17:17+W].copy(); q=rc[...,3:]; z=F[200:200+rc.shape[0],:rc.shape[1]]; z[...,:3]=z[...,:3]*(1-q)+rc[...,:3]*q; z[...,3:]=np.maximum(z[...,3:],q); return F
 TIP=(505,1118)
 @guarda(None)
 def g4():
-    m=gira(mao(),180); m=gira(m,-8); m=tam(caixa(m),w=800); ys,xs=np.where(m[...,3]>.5); j=xs.argmin(); tip=(xs[j]+17,ys[j]+17); d=papel(61,1000,1500,(.96,.89,.74)); cola(d,texto('Versalhes, 11 de julho de 1789',54,gasto=.1),500,170,None); cola(d,texto('Necker',235,gasto=.2),500,400,None)
+    m=tam(caixa(gira(mao()[:,::-1].copy(),-18)),w=830); ys,xs=np.where(m[...,3]>.5); j=xs.argmin(); tip=(xs[j]+17,ys[j]+17); d=papel(61,1000,1500,(.96,.89,.74)); cola(d,texto('Versalhes, 11 de julho de 1789',54,gasto=.1),500,170,None); cola(d,texto('Necker',235,gasto=.2),500,400,None)
     de=rgba(np.zeros((1500,1000,3),'f4'),np.zeros((1500,1000),'f4')); x=texto('Está demitido',122,VERM,gasto=.1); return dict(bg=fundo(41,.5,'bf',-2),dec=Cam(cartao(d,14,6)),dem=x,ass=assinatura(),mao=Cam(com_manga(m),True,(tip[0],tip[1]+200)))
 T4=dict(ini=T3['fim'],dem=p('b','demite'),a0=p('b','ministro')+.05,a1=p('b','confiava',fim=True)-.05); TC=T4['a1']+.32
 def varre(i,q,suave=.06): h,w=i.shape[:2]; o=i.copy(); o[...,3]*=np.clip((q*(1+suave)-np.arange(w,dtype='f4')/w)/suave,0,1)[None]; return o
